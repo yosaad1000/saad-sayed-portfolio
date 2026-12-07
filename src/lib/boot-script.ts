@@ -1,0 +1,2 @@
+/** Runs before paint. Sets motion, pin, and intro classes without waiting on React. */
+export const bootScript = `(function(){try{var d=document.documentElement;var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;var wide=window.matchMedia("(min-width: 960px)").matches;d.classList.add("js");if(reduce)d.classList.add("reduce-motion");if(!reduce&&wide)d.classList.add("can-pin");var seen=false;try{seen=sessionStorage.getItem("ss-intro")==="1";}catch(e){}if(reduce||seen)d.classList.add("skip-intro");d.dataset.introStart=String(Date.now());}catch(e){}})();`;
