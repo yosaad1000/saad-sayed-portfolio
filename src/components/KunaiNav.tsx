@@ -28,10 +28,11 @@ export function KunaiNav() {
   }, [pathname]);
 
   useEffect(() => {
+    document.documentElement.classList.toggle("menu-open", open);
     const lenis = getLenis();
     if (open) lenis?.stop();
     else lenis?.start();
-    if (!open) return;
+    if (!open) return () => document.documentElement.classList.remove("menu-open");
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
@@ -39,7 +40,10 @@ export function KunaiNav() {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.documentElement.classList.remove("menu-open");
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
   useEffect(() => {

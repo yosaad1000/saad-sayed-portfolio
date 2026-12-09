@@ -386,7 +386,7 @@ html.kunai-armed .index-kunai { display: block; }
   justify-content: center;
   gap: 0.15rem;
   padding: 12vh 8vw;
-  background: rgba(5, 7, 14, 0.94);
+  background: #070910;
 }
 
 .index-menu.is-open { display: flex; }
@@ -431,13 +431,11 @@ html.sharingan-cursor .cursor-blade .eye { display: block; }
   right: 1rem;
   bottom: 1rem;
   z-index: 70;
-  display: flex;
+  display: none;
   gap: 0.35rem;
-  opacity: 0;
-  pointer-events: none;
 }
 
-html.kunai-armed .seals { opacity: 1; pointer-events: auto; }
+html.menu-open .seals { display: flex; opacity: 1; pointer-events: auto; }
 
 .seals button {
   border: 1px solid rgba(255, 255, 255, 0.22);

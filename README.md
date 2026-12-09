@@ -59,7 +59,7 @@ CLIP_DIR=/path/to/clips node scripts/extract-frames.mjs
 
 These are interface jokes, not biography.
 
-- After the kunai scene, the buttons 火遁, 天照, and 麒麟 play fire, black flame, and lightning. Typing `katon`, `amaterasu`, or `kirin` does the same.
+- Open the kunai index. The buttons 火遁, 天照, and 麒麟 play fire, black flame, and lightning. Typing `katon`, `amaterasu`, or `kirin` does the same.
 - The Konami code (Up Up Down Down Left Right Left Right B A) toggles a Sharingan cursor. The 開眼 button in the eye chapter does the same.
 - Triple-click the kunai index for Kirin.
 - Five small leaf marks are hidden on the page. Finding all five shows a crest.
