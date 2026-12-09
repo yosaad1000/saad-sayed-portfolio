@@ -1,45 +1,44 @@
 /**
- * All-intra H.264 scrubs. A keyframe on every frame so currentTime seeks land on the picture.
- * Desktop is 960px CRF 26. Phones are 540px CRF 30.
- * CLIP_DIR points at the generated source clips.
+ * Scroll-scrub encodes from the 2560x1440 mezzanines.
+ * Desktop is 1920x1080. Phones are 1280x720.
+ * Short GOP (a keyframe every 6 frames, no B-frames) so currentTime stays exact
+ * without the cost of an all-intra file.
+ *
+ * MEZZ_DIR is the directory of {desk,fall,eye,...}.mp4 files.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const clipDir = process.env.CLIP_DIR ?? "/home/ubuntu/.cursor/projects/agent/uploads";
+const mezzDir = process.env.MEZZ_DIR ?? "/tmp/mezz";
 const outRoot = join(root, "public", "video");
 
-const files = {
-  desk: "01_desk_6f18.mp4",
-  fall: "02_portal_fall_89da.mp4",
-  eye: "03_sharingan_6672.mp4",
-  clash: "04_deflect_930e.mp4",
-  mark: "05_kunai_3f02.mp4",
-  ice: "06a_ice_to_fire_5580.mp4",
-  burn: "06b_fire_to_forest_3dd7.mp4",
-  woods: "06c_forest_to_night_b5b7.mp4",
-  skel: "07a_skeleton_d0c3.mp4",
-  skelFull: "07b_skeleton_full_ff6a.mp4",
-  armor: "07c_armor_fcbc.mp4",
-  complete: "07d_complete_73b2.mp4",
-  bow: "08a_bow_4e93.mp4",
-  arrow: "08b_arrow_2d8e.mp4",
-};
+const files = [
+  "desk", "fall", "eye", "clash", "mark", "ice", "burn", "woods",
+  "skel", "skelFull", "armor", "complete", "bow", "arrow",
+];
+
+for (const name of files) {
+  const path = join(mezzDir, `${name}.mp4`);
+  if (!existsSync(path)) {
+    console.error(`missing mezzanine ${path}`);
+    process.exit(1);
+  }
+}
 
 function duration(name) {
   const out = execFileSync("ffprobe", [
     "-v", "error",
     "-show_entries", "format=duration",
     "-of", "csv=p=0",
-    join(clipDir, files[name]),
+    join(mezzDir, `${name}.mp4`),
   ], { encoding: "utf8" });
   return Number(out.trim());
 }
 
-const dur = Object.fromEntries(Object.keys(files).map((name) => [name, duration(name)]));
+const dur = Object.fromEntries(files.map((name) => [name, duration(name)]));
 const frame = 1 / 24;
 
 /** @type {Record<string, { file: string, start: number, end: number }[]>} */
@@ -84,9 +83,11 @@ const posters = {
 };
 
 const tiers = [
-  { id: "d", scale: "960:-2", crf: "26" },
-  { id: "m", scale: "540:-2", crf: "30" },
+  { id: "d", scale: "1920:1080", crf: process.env.CRF_D ?? "18" },
+  { id: "m", scale: "1280:720", crf: process.env.CRF_M ?? "23" },
 ];
+
+const gop = process.env.GOP ?? "6";
 
 function encode(parts, tier, dest) {
   const args = ["-y"];
@@ -95,7 +96,7 @@ function encode(parts, tier, dest) {
     if (!used.includes(part.file)) used.push(part.file);
   }
   const indexOf = Object.fromEntries(used.map((file, index) => [file, index]));
-  for (const file of used) args.push("-i", join(clipDir, files[file]));
+  for (const file of used) args.push("-i", join(mezzDir, `${file}.mp4`));
 
   const labels = parts.map((part, index) => {
     const input = indexOf[part.file];
@@ -106,16 +107,19 @@ function encode(parts, tier, dest) {
     };
   });
   const concat = labels.map((item) => `[${item.tag}]`).join("");
-  const filter = `${labels.map((item) => item.chain).join(";")};${concat}concat=n=${parts.length}:v=1:a=0,scale=${tier.scale},format=yuv420p[v]`;
+  const filter = `${labels.map((item) => item.chain).join(";")};${concat}concat=n=${parts.length}:v=1:a=0,scale=${tier.scale}:flags=lanczos,format=yuv420p[v]`;
   args.push(
     "-filter_complex", filter,
     "-map", "[v]",
     "-an",
     "-c:v", "libx264",
-    "-preset", "veryfast",
-    "-g", "1",
-    "-keyint_min", "1",
+    "-preset", "medium",
+    "-tune", "animation",
+    "-profile:v", "high",
+    "-g", gop,
+    "-keyint_min", gop,
     "-sc_threshold", "0",
+    "-bf", "0",
     "-pix_fmt", "yuv420p",
     "-crf", tier.crf,
     "-movflags", "+faststart",
@@ -140,10 +144,10 @@ const stillDir = join(root, "public", "still");
 mkdirSync(stillDir, { recursive: true });
 for (const [id, [file, ss]] of Object.entries(posters)) {
   execFileSync("ffmpeg", [
-    "-y", "-ss", ss, "-i", join(clipDir, files[file]),
+    "-y", "-ss", ss, "-i", join(mezzDir, `${file}.mp4`),
     "-frames:v", "1",
-    "-vf", "scale=960:-2:flags=lanczos",
-    "-c:v", "libwebp", "-quality", "62",
+    "-vf", "scale=1920:1080:flags=lanczos",
+    "-c:v", "libwebp", "-quality", "76",
     join(stillDir, `${id}.webp`),
   ], { stdio: "ignore" });
 }
