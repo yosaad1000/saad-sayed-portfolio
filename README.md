@@ -19,7 +19,7 @@ Open [http://localhost:3000](http://localhost:3000).
 npm run build
 ```
 
-`next build` writes the static site to `out/`. Preview it with any static file server:
+`next build` writes the static site to `out/`. Preview it with any static file server that answers HTTP range requests, which the scroll scrub needs in order to move between frames:
 
 ```bash
 npx serve out
@@ -47,19 +47,21 @@ A 404 page is emitted as `out/404.html`.
 
 ## Motion
 
-The home page is a scroll-scrubbed frame sequence. Lenis smooths the scroll and GSAP ScrollTrigger pins the canvas. Desktop frames live in `public/cinema/d` (960px, 12fps). Viewports at 800px and under use `public/cinema/m` (560px, 8fps). `prefers-reduced-motion: reduce` shows the stills in `public/cinema/still` and does not scrub.
+The home page scrubs real video. Scroll position sets a target `currentTime` on an all-intra H.264 file (a keyframe on every frame), and a requestAnimationFrame loop lerps toward that time. Each chapter is one file in `public/video/d` (960px). Viewports at 800px and under use the lighter copies in `public/video/m` (540px). Clips are muted and `playsinline`. `prefers-reduced-motion: reduce` shows the stills in `public/still` and does not scrub or start WebGL. The contact block stays hidden until the finale arrow hits, except when motion is reduced or JavaScript has not run.
 
-Regenerate the frames from the source clips with:
+A Three.js layer sits over the picture: Katon fire in the fire chapter, Amaterasu on the eye chapter, Chidori lightning on the clash, and drifting embers and leaves. The finale file chains the skeleton, the armor, the finished Susanoo, the flame bow, and the arrow. A shader burst and the contact block appear as that arrow clip ends. The block sits toward the top of the screen on a dark scrim, clear of the glow along the bottom of the impact frame.
+
+Regenerate the scrubs from the source clips with:
 
 ```bash
-CLIP_DIR=/path/to/clips node scripts/extract-frames.mjs
+CLIP_DIR=/path/to/clips node scripts/encode-scrub.mjs
 ```
 
 ## Easter eggs
 
 These are interface jokes, not biography.
 
-- Open the kunai index. The buttons 火遁, 天照, and 麒麟 play fire, black flame, and lightning. Typing `katon`, `amaterasu`, or `kirin` does the same.
+- Open the kunai index. The buttons 火遁, 天照, and 麒麟 fire the Katon, Amaterasu, and Kirin shaders. Typing `katon`, `amaterasu`, or `kirin` does the same.
 - The Konami code (Up Up Down Down Left Right Left Right B A) toggles a Sharingan cursor. The 開眼 button in the eye chapter does the same.
 - Triple-click the kunai index for Kirin.
 - Five small leaf marks are hidden on the page. Finding all five shows a crest.
@@ -69,4 +71,5 @@ These are interface jokes, not biography.
 - Next.js, React, and Tailwind are MIT.
 - Lenis is MIT.
 - GSAP is used under its standard no-charge license: https://gsap.com/standard-license.
+- Three.js and React Three Fiber are MIT.
 - The Japanese display subset is Zen Old Mincho, SIL Open Font License. See `src/fonts/OFL.txt`.

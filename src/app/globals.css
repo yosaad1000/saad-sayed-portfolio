@@ -250,6 +250,8 @@ h4 { font-family: var(--serif); font-size: 1.45rem; font-weight: 400; margin-top
 
 .card-links { display: flex; flex-wrap: wrap; gap: 0.8rem 1.2rem; }
 
+.contact-reveal .card-links { justify-content: center; }
+
 .card-links a { text-underline-offset: 0.18em; }
 
 .sides li + li { margin-top: 0.85rem; }
@@ -287,6 +289,74 @@ h4 { font-family: var(--serif); font-size: 1.45rem; font-weight: 400; margin-top
   letter-spacing: 0.18em;
 }
 
+.mini-eye {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-right: 0.4rem;
+  vertical-align: -0.22rem;
+}
+
+[data-sharingan]:hover .tomoe,
+[data-sharingan]:focus-visible .tomoe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tomoe 0.7s linear infinite;
+}
+
+@keyframes tomoe { to { transform: rotate(360deg); } }
+
+.mail:hover,
+.card-links a:hover,
+.index-menu a:hover,
+.panel a:hover {
+  animation: crackle 0.16s steps(2, end) 3;
+  text-shadow: 0 0 12px rgba(170, 220, 255, 0.85);
+}
+
+@keyframes crackle {
+  50% {
+    opacity: 0.4;
+    text-shadow: 0 0 16px #fff, 3px 0 #9ad8ff, -3px 0 #e8f6ff;
+  }
+}
+
+button:hover,
+.text-btn:hover,
+.seals button:hover {
+  box-shadow: 0 0 0 1px rgba(170, 220, 255, 0.55), 0 0 18px rgba(90, 170, 255, 0.4);
+}
+
+.contact-slot {
+  width: 100%;
+  align-self: stretch;
+  min-height: 78vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 6vh;
+}
+
+.contact-reveal {
+  position: sticky;
+  top: 7vh;
+  height: fit-content;
+  width: min(34rem, 100%);
+  margin-inline: auto;
+  text-align: center;
+  opacity: 0;
+  filter: blur(12px);
+  background: rgba(5, 7, 14, 0.92);
+  box-shadow: 0 0 80px 40px rgba(5, 7, 14, 0.72);
+  transition: opacity 0.55s ease, filter 0.55s ease;
+}
+
+html.arrow-hit .contact-reveal,
+html.reduce-motion .contact-reveal,
+html:not(.js) .contact-reveal {
+  opacity: 1;
+  filter: none;
+}
+
 .stage {
   position: fixed !important;
   inset: 0 !important;
@@ -304,7 +374,43 @@ h4 { font-family: var(--serif); font-size: 1.45rem; font-weight: 400; margin-top
   transform: translate3d(var(--shake-x, 0px), var(--shake-y, 0px), 0) scale(var(--shake-s, 1));
 }
 
-.stage canvas { display: block; width: 100%; height: 100%; }
+.stage video.film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  background: #070910;
+}
+
+.stage video.film.is-on { opacity: 1; }
+
+.world {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.world canvas { pointer-events: none !important; }
+
+.slash {
+  position: absolute;
+  inset: -12%;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.92) 50%, transparent 60%);
+  transform: translateX(-140%) skewX(-16deg);
+  opacity: 0;
+}
+
+.stage.is-slash .slash { animation: slash 0.42s ease; }
+
+@keyframes slash {
+  0% { opacity: 1; transform: translateX(-140%) skewX(-16deg); }
+  100% { opacity: 0; transform: translateX(140%) skewX(-16deg); }
+}
 
 .vignette, .leak, .impact, .speed {
   position: absolute;
@@ -576,7 +682,7 @@ html.is-burning .fx-dim { opacity: 1; }
   padding: 22vh 0 3rem;
   background:
     linear-gradient(to top, rgba(7, 9, 16, 1), rgba(7, 9, 16, 0.28)),
-    url("/cinema/still/night.webp") center/cover;
+    url("/still/night.webp") center/cover;
 }
 
 .case-hero h1 { font-size: clamp(3.4rem, 10vw, 8rem); }
@@ -701,6 +807,13 @@ html.is-burning .fx-dim { opacity: 1; }
   .chapter-sticky { position: relative; min-height: 0; padding-top: 12vh; }
 
   .stack-drop { padding-top: 8vh; }
+
+  .contact-reveal,
+  html.reduce-motion .contact-reveal {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
 }
 
 html.reduce-motion .stage,

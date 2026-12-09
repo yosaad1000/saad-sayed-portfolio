@@ -33,6 +33,7 @@ export function EyeMark({ className }: { className?: string }) {
       <circle cx="32" cy="32" r="28" fill="#160407" stroke="#ff3142" strokeWidth="2" />
       <circle cx="32" cy="32" r="17" fill="none" stroke="#ff3142" strokeWidth="1.3" />
       <circle cx="32" cy="32" r="4.2" fill="#ff3142" />
+      <g className="tomoe">
       {[0, 120, 240].map((deg) => (
         <path
           key={deg}
@@ -41,6 +42,7 @@ export function EyeMark({ className }: { className?: string }) {
           d="M32 11.5c2.2 0 4.2 2 3.8 4.2-.4 1.7-1.8 2.5-3.4 2-2-.5-2.8-2.2-2.2-3.8.5-1.2 1.6-1.8 2.4-1.5.7.2 1.1 1 .7 1.7"
         />
       ))}
+      </g>
     </svg>
   );
 }

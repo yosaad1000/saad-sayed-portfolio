@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { frameCounts, frameSrc, type FrameTier, type SceneId } from "@/generated/cinema";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { motionReduced } from "@/lib/intro";
-import { reel, resolveFrame, upcomingScene } from "@/lib/reel";
+import { reel, videoSrc } from "@/lib/reel";
+import { stage as live } from "@/lib/stage";
 
-type Job = { tier: FrameTier; scene: SceneId; index: number };
+const World = dynamic(() => import("@/components/World").then((mod) => mod.World), { ssr: false });
 
 function docTop(element: HTMLElement) {
   let y = 0;
@@ -20,143 +21,112 @@ function docTop(element: HTMLElement) {
 
 export function FilmStage() {
   const stageRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const frontRef = useRef<HTMLVideoElement>(null);
+  const backRef = useRef<HTMLVideoElement>(null);
+  const [world, setWorld] = useState(false);
 
   useEffect(() => {
     if (motionReduced()) return;
     const stage = stageRef.current;
-    const canvas = canvasRef.current;
     const reelEl = document.getElementById("reel");
-    const context = canvas?.getContext("2d", { alpha: false });
-    if (!stage || !canvas || !context || !reelEl) return;
+    const front = frontRef.current;
+    const back = backRef.current;
+    if (!stage || !reelEl || !front || !back) return;
 
-    const cache = new Map<string, ImageBitmap>();
-    const pending = new Set<string>();
-    const queued = new Set<string>();
-    let queue: Job[] = [];
-    let activeLoads = 0;
-    let disposed = false;
-    let readySent = false;
-    let playKey = "";
-    let drawnKey = "";
+    setWorld(true);
+    const videos = [front, back];
+    let active = 0;
+    let shown = 0;
+    let target = 0;
+    let videoProgress = 0;
+    let snap = false;
     let chapterId = "";
-    let tier: FrameTier = document.documentElement.dataset.tier === "m" ? "m" : "d";
+    let tier: "d" | "m" = window.matchMedia("(max-width: 800px)").matches ? "m" : "d";
+    let raf = 0;
+    let readySent = false;
 
-    const keyOf = (scene: string, index: number, which = tier) => `${which}/${scene}/${index}`;
+    const arm = (video: HTMLVideoElement) => {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
+      video.setAttribute("playsinline", "");
+      video.setAttribute("webkit-playsinline", "");
+    };
 
-    function pump() {
-      while (activeLoads < 4 && queue.length > 0) {
-        const job = queue.shift();
-        if (!job) break;
-        const key = keyOf(job.scene, job.index, job.tier);
-        queued.delete(key);
-        if (cache.has(key) || pending.has(key) || job.tier !== tier) continue;
-        const count = frameCounts[job.tier][job.scene];
-        if (job.index < 0 || job.index >= count) continue;
-        pending.add(key);
-        activeLoads += 1;
-        fetch(frameSrc(job.tier, job.scene, job.index))
-          .then((response) => {
-            if (!response.ok) throw new Error("frame");
-            return response.blob();
-          })
-          .then((blob) => createImageBitmap(blob))
-          .then((bitmap) => {
-            if (disposed || job.tier !== tier) {
-              bitmap.close();
-              return;
-            }
-            cache.set(key, bitmap);
-            evict();
-            maybeReady();
-            paint();
-          })
-          .catch(() => undefined)
-          .finally(() => {
-            pending.delete(key);
-            activeLoads -= 1;
-            if (!disposed) pump();
-          });
-      }
-    }
+    const kick = (video: HTMLVideoElement) => {
+      arm(video);
+      void video.play().then(() => video.pause()).catch(() => undefined);
+    };
 
-    function want(scene: string, index: number, urgent: boolean) {
-      const id = scene as SceneId;
-      const count = frameCounts[tier][id];
-      if (!count || index < 0 || index >= count) return;
-      const key = keyOf(id, index);
-      if (cache.has(key) || pending.has(key) || queued.has(key)) return;
-      queued.add(key);
-      const job = { tier, scene: id, index };
-      if (urgent) queue.unshift(job);
-      else queue.push(job);
-      if (queue.length > 28) {
-        const dropped = queue.pop();
-        if (dropped) queued.delete(keyOf(dropped.scene, dropped.index, dropped.tier));
-      }
-    }
+    const load = (video: HTMLVideoElement, id: string) => {
+      const src = videoSrc(tier, id);
+      if (video.dataset.chapter === id && video.dataset.tier === tier) return;
+      video.dataset.chapter = id;
+      video.dataset.tier = tier;
+      video.preload = "auto";
+      arm(video);
+      video.src = src;
+      video.load();
+    };
 
-    function evict() {
-      if (cache.size <= 42) return;
-      const ranked = [...cache.keys()]
-        .filter((key) => key !== playKey)
-        .map((key) => {
-          const [, scene, index] = key.split("/");
-          const distance = key.startsWith(`${tier}/${playKey.split("/")[1]}/`)
-            ? Math.abs(Number(index) - Number(playKey.split("/")[2]))
-            : scene
-              ? 500 + Number(index)
-              : 800;
-          return { key, distance };
-        })
-        .sort((a, b) => b.distance - a.distance);
-      while (cache.size > 30 && ranked.length > 0) {
-        const next = ranked.shift();
-        if (!next) break;
-        cache.get(next.key)?.close();
-        cache.delete(next.key);
-      }
-    }
-
-    function maybeReady() {
+    const onReady = () => {
       if (readySent) return;
-      let have = 0;
-      for (let index = 0; index < 8; index += 1) {
-        if (cache.has(keyOf("desk", index))) have += 1;
-      }
-      if (have >= 6) {
-        readySent = true;
-        window.dispatchEvent(new Event("film:ready"));
+      readySent = true;
+      window.dispatchEvent(new Event("film:ready"));
+    };
+    front.addEventListener("canplay", onReady);
+    front.addEventListener("loadeddata", () => kick(front), { once: true });
+    load(front, "intro");
+    front.classList.add("is-on");
+
+    const unlock = () => {
+      kick(front);
+      kick(back);
+    };
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("intro:unlock", unlock);
+
+    let seeking = false;
+    let seekTimer = 0;
+
+    function seekTo(video: HTMLVideoElement, time: number) {
+      if (seeking || video.readyState < 2) return;
+      if (Math.abs(video.currentTime - time) < 1 / 30) return;
+      seeking = true;
+      const release = () => {
+        seeking = false;
+        window.clearTimeout(seekTimer);
+        video.removeEventListener("seeked", release);
+      };
+      video.addEventListener("seeked", release);
+      seekTimer = window.setTimeout(release, 80);
+      try {
+        video.currentTime = time;
+      } catch {
+        release();
       }
     }
 
-    function nearest(scene: string, index: number) {
-      const direct = cache.get(keyOf(scene, index));
-      if (direct) return direct;
-      for (let distance = 1; distance <= 8; distance += 1) {
-        const behind = cache.get(keyOf(scene, index - distance));
-        if (behind) return behind;
-        const ahead = cache.get(keyOf(scene, index + distance));
-        if (ahead) return ahead;
+    function tick() {
+      const video = videos[active];
+      const duration = video.duration;
+      if (Number.isFinite(duration) && duration > 0.05) {
+        const end = Math.max(0, duration - 1 / 24);
+        target = videoProgress >= 0.995 ? end : videoProgress * end;
+        if (snap) {
+          shown = target;
+          snap = false;
+        }
       }
-      return null;
-    }
-
-    function resize() {
-      if (!stage || !canvas) return;
-      const ratio = Math.min(window.devicePixelRatio || 1, tier === "m" ? 1.15 : 1.35);
-      const width = Math.max(1, stage.clientWidth);
-      const height = Math.max(1, stage.clientHeight);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      drawnKey = "";
-      paint();
+      if (Math.abs(target - shown) > 0.45) shown = target;
+      else shown += (target - shown) * 0.22;
+      seekTo(video, shown);
+      raf = requestAnimationFrame(tick);
     }
 
     function paint() {
-      if (!stage || !canvas || !context || !reelEl) return;
-      const sections = [...reelEl.querySelectorAll<HTMLElement>("[data-chapter]")];
-      if (sections.length === 0) return;
+      const sections = [...reelEl!.querySelectorAll<HTMLElement>("section.chapter[data-chapter]")];
+      if (sections.length === 0 || !stage) return;
       const mark = window.scrollY + window.innerHeight * 0.42;
       let section = sections[0];
       for (const candidate of sections) {
@@ -167,54 +137,59 @@ export function FilmStage() {
       const progress = Math.min(1, Math.max(0, (mark - top) / height));
       const id = section.dataset.chapter ?? "intro";
       const chapter = reel.find((item) => item.id === id) ?? reel[0];
-      const frame = resolveFrame(chapter, progress, frameCounts[tier]);
-      playKey = keyOf(frame.scene, frame.index);
-      want(frame.scene, frame.index, true);
-      for (let step = 1; step <= 8; step += 1) want(frame.scene, frame.index + step, step < 4);
-      for (let step = 1; step <= 5; step += 1) want(frame.scene, frame.index - step, false);
-      if (progress > 0.62) {
-        const next = upcomingScene(chapter, frame.scene);
-        if (next) {
-          want(next, 0, false);
-          want(next, 1, false);
-          want(next, 2, false);
-        }
+
+      videoProgress = progress;
+      let arrow = 0;
+      if (id === "finale") {
+        const contact = document.getElementById("contact");
+        const vh = window.innerHeight;
+        const contactTop = contact ? docTop(contact) : top + height * 0.86;
+        // The chained file ends on 08b's impact frame. Land that frame as contact arrives.
+        const playEnd = Math.max(top + vh * 0.8, contactTop - vh * 0.12);
+        const y = window.scrollY;
+        videoProgress = Math.min(1, Math.max(0, (y - top) / Math.max(1, playEnd - top)));
+        // The last moments of 08b are the arrowhead and the violet rings.
+        const impactIn = 0.968;
+        arrow = videoProgress <= impactIn ? 0 : Math.min(1, (videoProgress - impactIn) / (1 - impactIn));
       }
 
-      const bitmap = nearest(frame.scene, frame.index);
-      if (bitmap && drawnKey !== playKey) {
-        const width = canvas.width;
-        const height = canvas.height;
-        const ratio = bitmap.width / bitmap.height;
-        const frameRatio = width / height;
-        let dw = width;
-        let dh = height;
-        let dx = 0;
-        let dy = 0;
-        if (ratio > frameRatio) {
-          dh = height;
-          dw = height * ratio;
-          dx = (width - dw) / 2;
+      const current = videos[active];
+      const standby = videos[1 - active];
+      if (current.dataset.chapter !== id) {
+        snap = true;
+        seeking = false;
+        if (standby.dataset.chapter === id && standby.readyState >= 2) {
+          current.classList.remove("is-on");
+          standby.classList.add("is-on");
+          active = 1 - active;
         } else {
-          dw = width;
-          dh = width / ratio;
-          dy = (height - dh) / 2;
+          load(current, id);
         }
-        context.fillStyle = "#070910";
-        context.fillRect(0, 0, width, height);
-        context.drawImage(bitmap, dx, dy, dw, dh);
-        drawnKey = playKey;
       }
+      const next = reel[reel.findIndex((item) => item.id === id) + 1];
+      if (next && progress > 0.55) load(videos[1 - active], next.id);
 
+      live.chapter = id;
+      live.progress = progress;
+      live.arrow = arrow;
       const root = document.documentElement;
+      if (arrow > 0.45) root.classList.add("arrow-hit");
+      else if (arrow < 0.08) root.classList.remove("arrow-hit");
+
       const max = root.scrollHeight - window.innerHeight;
       root.style.setProperty("--p", max > 0 ? String(window.scrollY / max) : "0");
       if (id !== chapterId) {
+        const first = chapterId === "";
         chapterId = id;
         for (const candidate of sections) candidate.classList.toggle("is-current", candidate === section);
         root.dataset.chapter = id;
         if (chapter.arm) root.classList.add("kunai-armed");
         window.dispatchEvent(new CustomEvent("film:chapter", { detail: id }));
+        if (!first) {
+          stage.classList.remove("is-slash");
+          void stage.offsetWidth;
+          stage.classList.add("is-slash");
+        }
       }
       root.dataset.pace = chapter.pace ?? "hold";
       const edge = Math.min(progress, 1 - progress);
@@ -240,11 +215,7 @@ export function FilmStage() {
         stage.classList.remove("is-impact");
       }
       stage.classList.toggle("is-chroma", Boolean(chapter.chroma) && progress > 0.38 && progress < 0.64);
-      pump();
     }
-
-    for (let index = 0; index < 16; index += 1) want("desk", index, true);
-    pump();
 
     const trigger = ScrollTrigger.create({
       trigger: reelEl,
@@ -257,31 +228,34 @@ export function FilmStage() {
     });
 
     const onResize = () => {
-      const next: FrameTier = window.matchMedia("(max-width: 800px)").matches ? "m" : "d";
+      const next: "d" | "m" = window.matchMedia("(max-width: 800px)").matches ? "m" : "d";
       if (next !== tier) {
         tier = next;
         document.documentElement.dataset.tier = next;
-        queue = [];
-        queued.clear();
-        for (const bitmap of cache.values()) bitmap.close();
-        cache.clear();
-        drawnKey = "";
-        readySent = true;
+        for (const video of videos) {
+          const id = video.dataset.chapter;
+          delete video.dataset.chapter;
+          if (id) load(video, id);
+        }
+        shown = target;
       }
-      resize();
+      paint();
     };
-    resize();
     window.addEventListener("resize", onResize);
     const refresh = () => ScrollTrigger.refresh();
     window.addEventListener("intro:unlock", refresh);
+    raf = requestAnimationFrame(tick);
+    paint();
 
     return () => {
-      disposed = true;
+      cancelAnimationFrame(raf);
+      window.clearTimeout(seekTimer);
       trigger.kill();
-      window.removeEventListener("resize", onResize);
+      front.removeEventListener("canplay", onReady);
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("intro:unlock", unlock);
       window.removeEventListener("intro:unlock", refresh);
-      for (const bitmap of cache.values()) bitmap.close();
-      cache.clear();
+      window.removeEventListener("resize", onResize);
     };
   }, []);
 
@@ -302,7 +276,8 @@ export function FilmStage() {
     <div id="stage" className="stage" ref={stageRef}>
       <div className="film-progress" />
       <div className="stage-shake">
-        <canvas ref={canvasRef} aria-hidden="true" />
+        <video ref={frontRef} className="film" muted playsInline preload="auto" aria-hidden="true" />
+        <video ref={backRef} className="film" muted playsInline preload="auto" aria-hidden="true" />
         <div className="vignette" />
         <svg className="speed" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {lines}
@@ -311,6 +286,8 @@ export function FilmStage() {
       </div>
       <div className="leak leak-a" />
       <div className="leak leak-b" />
+      <div className="slash" aria-hidden="true" />
+      {world ? <World /> : null}
     </div>
   );
 }

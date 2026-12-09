@@ -13,6 +13,7 @@ import {
   type Project,
 } from "@/data/site";
 import { Leaf } from "@/components/Leaf";
+import { EyeMark } from "@/components/marks";
 
 function words(text: string) {
   return text.split(" ").map((word, index) => (
@@ -43,7 +44,7 @@ function Chapter({
       style={
         {
           "--len": String(len),
-          "--still": `url(/cinema/still/${still}.webp)`,
+          "--still": `url(/still/${still}.webp)`,
         } as CSSProperties
       }
     >
@@ -141,6 +142,7 @@ export function Chapters() {
               {education.start} — {education.end} · GPA {education.gpa}
             </p>
             <button type="button" className="text-btn" data-sharingan>
+              <EyeMark className="mini-eye" />
               開眼
               <span className="sr-only">Toggle the Sharingan cursor</span>
             </button>
@@ -290,24 +292,26 @@ export function Chapters() {
               )}
             </article>
           ))}
-          <div id="contact" className="panel contact">
-            <p className="jp">門</p>
-            <h2>
-              <span className="split">{words("Say hello.")}</span>
-            </h2>
-            <p>
-              <a className="mail" href={`mailto:${person.email}`}>
-                {person.email}
-              </a>
-            </p>
-            <p className="card-links">
-              <a href={person.github}>GitHub</a>
-              <a href={person.linkedin}>LinkedIn</a>
-              <a href={person.leetcode}>LeetCode</a>
-            </p>
-            <p>
-              {person.location}. {person.company}, {person.workLocation}.
-            </p>
+          <div className="contact-slot">
+            <div id="contact" className="panel contact contact-reveal">
+              <p className="jp">門</p>
+              <h2>
+                <span className="split">{words("Say hello.")}</span>
+              </h2>
+              <p>
+                <a className="mail" href={`mailto:${person.email}`}>
+                  {person.email}
+                </a>
+              </p>
+              <p className="card-links">
+                <a href={person.github}>GitHub</a>
+                <a href={person.linkedin}>LinkedIn</a>
+                <a href={person.leetcode}>LeetCode</a>
+              </p>
+              <p>
+                {person.location}. {person.company}, {person.workLocation}.
+              </p>
+            </div>
           </div>
           <footer className="colophon">
             <p>© 2026 {person.name}</p>
