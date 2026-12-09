@@ -6,7 +6,6 @@ import { navigation } from "@/data/site";
 import { gsap } from "@/lib/gsap";
 import { getLenis } from "@/lib/lenis";
 import { motionReduced } from "@/lib/intro";
-import { stage } from "@/lib/stage";
 import { EyeMark, KunaiMark } from "@/components/marks";
 
 const marks: Record<string, string> = {
@@ -21,7 +20,6 @@ export function KunaiNav() {
   const pathname = usePathname();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
-  const cursorXY = useRef({ x: 0, y: 0 });
   const hits = useRef(0);
   const [open, setOpen] = useState(false);
 
@@ -51,72 +49,32 @@ export function KunaiNav() {
   useEffect(() => {
     const node = cursorRef.current;
     if (!node) return;
-    if (!window.matchMedia("(pointer: fine)").matches || motionReduced()) return;
-    const trails = [...node.querySelectorAll<HTMLElement>(".blade-trail")];
+    if (!window.matchMedia("(pointer: fine)").matches) return;
     let x = window.innerWidth / 2;
     let y = window.innerHeight / 2;
-    let tx = x;
-    let ty = y;
-    let angle = 0;
-    let targetAngle = 0;
-    const trail = trails.map(() => ({ x, y }));
-    cursorXY.current = { x, y };
-
     const onMove = (event: PointerEvent) => {
-      const dx = event.clientX - tx;
-      const dy = event.clientY - ty;
-      tx = event.clientX;
-      ty = event.clientY;
-      stage.pointerX = event.clientX / window.innerWidth;
-      stage.pointerY = event.clientY / window.innerHeight;
-      if (Math.hypot(dx, dy) > 0.6) targetAngle = Math.atan2(dy, dx);
-      const link = (event.target as HTMLElement | null)?.closest("a, button");
-      node.classList.toggle("is-magnet", Boolean(link));
-      if (link) {
-        const rect = link.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        tx += (cx - tx) * 0.28;
-        ty += (cy - ty) * 0.28;
-        targetAngle = Math.atan2(cy - y, cx - x);
+      const dx = event.clientX - x;
+      const dy = event.clientY - y;
+      x = event.clientX;
+      y = event.clientY;
+      const target = (event.target as HTMLElement | null)?.closest("a, button");
+      let angle = Math.atan2(dy, dx);
+      if (target) {
+        const rect = target.getBoundingClientRect();
+        angle = Math.atan2(rect.top + rect.height / 2 - y, rect.left + rect.width / 2 - x);
       }
-    };
-    const onDown = () => {
-      node.classList.remove("is-spin");
-      void node.offsetWidth;
-      node.classList.add("is-spin");
+      if (Math.hypot(dx, dy) < 0.5 && !target) return;
+      node.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${(angle * 180) / Math.PI}deg)`;
     };
     const onTab = (event: KeyboardEvent) => {
       if (event.key === "Tab") document.documentElement.classList.add("using-keys");
     };
     const onPointer = () => document.documentElement.classList.remove("using-keys");
-    let frame = 0;
-    const loop = () => {
-      x += (tx - x) * 0.38;
-      y += (ty - y) * 0.38;
-      let delta = targetAngle - angle;
-      if (delta > Math.PI) delta -= Math.PI * 2;
-      if (delta < -Math.PI) delta += Math.PI * 2;
-      angle += delta * 0.28;
-      cursorXY.current = { x, y };
-      node.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${(angle * 180) / Math.PI}deg)`;
-      trail.forEach((point, index) => {
-        const previous = index === 0 ? { x, y } : trail[index - 1];
-        point.x += (previous.x - point.x) * 0.42;
-        point.y += (previous.y - point.y) * 0.42;
-        trails[index].style.transform = `translate3d(${point.x - x}px, ${point.y - y}px, 0) rotate(${(-angle * 180) / Math.PI}deg)`;
-      });
-      frame = requestAnimationFrame(loop);
-    };
-    frame = requestAnimationFrame(loop);
     window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerdown", onDown);
     window.addEventListener("keydown", onTab);
     window.addEventListener("pointerdown", onPointer);
     return () => {
-      cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("keydown", onTab);
       window.removeEventListener("pointerdown", onPointer);
     };
@@ -128,24 +86,22 @@ export function KunaiNav() {
     if (!target) return;
     event.preventDefault();
     setOpen(false);
-    const mark = cursorRef.current?.querySelector(".kunai");
-    if (mark && !motionReduced()) {
-      const ghost = document.createElement("div");
+    const button = buttonRef.current;
+    if (button && !motionReduced()) {
+      const ghost = button.cloneNode(true) as HTMLElement;
+      const rect = button.getBoundingClientRect();
       ghost.className = "kunai-ghost";
-      ghost.appendChild(mark.cloneNode(true));
-      const from = cursorXY.current;
-      const dest = target.getBoundingClientRect();
-      ghost.style.left = `${from.x}px`;
-      ghost.style.top = `${from.y}px`;
+      ghost.style.left = `${rect.left}px`;
+      ghost.style.top = `${rect.top}px`;
       document.body.appendChild(ghost);
+      const below = target.getBoundingClientRect().top >= 0;
       gsap.fromTo(
         ghost,
         { rotation: 0 },
         {
-          left: dest.left + Math.min(dest.width * 0.25, 180),
-          top: Math.max(72, Math.min(window.innerHeight * 0.62, dest.top + 48)),
-          rotation: 520,
-          duration: 0.7,
+          y: below ? window.innerHeight * 0.72 : -140,
+          rotation: below ? 70 : -30,
+          duration: 0.55,
           ease: "power3.in",
           onComplete: () => ghost.remove(),
         },
@@ -192,9 +148,6 @@ export function KunaiNav() {
         ))}
       </nav>
       <div className="cursor-blade" ref={cursorRef} aria-hidden="true">
-        <span className="blade-trail" />
-        <span className="blade-trail" />
-        <span className="blade-trail" />
         <KunaiMark className="kunai" />
         <EyeMark className="eye" />
       </div>

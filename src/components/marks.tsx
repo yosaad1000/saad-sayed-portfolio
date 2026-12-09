@@ -13,23 +13,15 @@ export function KunaiMark({ className }: { className?: string }) {
           </feMerge>
         </filter>
       </defs>
-      <defs>
-        <linearGradient id={`${glow}steel`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f4fbff" />
-          <stop offset="0.45" stopColor="#9fd7ea" />
-          <stop offset="1" stopColor="#5d7388" />
-        </linearGradient>
-      </defs>
       <g filter={`url(#${glow})`}>
-        <ellipse cx="78" cy="40" rx="46" ry="16" fill="none" stroke="#67f3ff" strokeWidth="1.6" opacity="0.55" />
-        <path d="M118 40 H146 L168 22 L214 40 L168 58 L146 40 Z" fill={`url(#${glow}steel)`} />
-        <path d="M150 40 H206" stroke="#f7feff" strokeWidth="1.2" opacity="0.85" />
-        <path d="M162 34 L176 40 L162 46 Z" fill="#142028" />
-        <rect x="92" y="33" width="36" height="14" rx="2" fill="#1c2436" />
-        <path d="M96 36.5 H124 M96 40 H124 M96 43.5 H124" stroke="#d7c4ea" strokeWidth="1.1" />
-        <circle cx="78" cy="40" r="12" fill="#101820" stroke="#e7fbff" strokeWidth="3" />
-        <circle cx="78" cy="40" r="4" fill="#9fd7ea" />
-        <path d="M70 48 C58 58 50 66 40 74" fill="none" stroke="#c7b0e4" strokeWidth="2.4" strokeLinecap="round" />
+        <ellipse cx="96" cy="40" rx="58" ry="18" fill="none" stroke="#67f3ff" strokeWidth="2.4" opacity="0.9" />
+        <ellipse cx="108" cy="40" rx="34" ry="10" fill="none" stroke="#d8fbff" strokeWidth="1.2" opacity="0.75" />
+        <path d="M122 40 H156 L176 29 L208 40 L176 51 L156 40 Z" fill="#e7fbff" />
+        <path d="M168 40 L178 36 L186 40 L178 44 Z" fill="#10262c" />
+        <rect x="86" y="34.5" width="40" height="11" rx="2" fill="#242a3d" />
+        <path d="M90 37.5 H122 M90 42.5 H122" stroke="#c9a4dc" strokeWidth="1.4" />
+        <circle cx="70" cy="40" r="11" fill="none" stroke="#e7fbff" strokeWidth="3" />
+        <path d="M64 48 C52 58 46 64 38 72" fill="none" stroke="#b792e4" strokeWidth="2.6" strokeLinecap="round" />
       </g>
     </svg>
   );

@@ -16,15 +16,7 @@ const sealFor: Record<string, string> = {
   a: "丑",
 };
 
-type Kind = "katon" | "amaterasu" | "kirin" | "wood" | "ice";
-
-const casts: { kind: Kind; label: string }[] = [
-  { kind: "katon", label: "火遁 · Fire Release" },
-  { kind: "wood", label: "木遁 · Wood Release" },
-  { kind: "ice", label: "氷遁 · Ice Release" },
-  { kind: "amaterasu", label: "天照 · Amaterasu" },
-  { kind: "kirin", label: "麒麟 · Kirin" },
-];
+type Kind = "katon" | "amaterasu" | "kirin";
 type Api = {
   play: (kind: Kind, label: string) => void;
 };
@@ -33,7 +25,6 @@ export function Effects() {
   const api = useRef<Api>({ play: () => undefined });
   const [seals, setSeals] = useState<string[]>([]);
   const [note, setNote] = useState("");
-  const [banner, setBanner] = useState<{ id: number; label: string } | null>(null);
   const [crest, setCrest] = useState(false);
 
   useEffect(() => {
@@ -42,10 +33,7 @@ export function Effects() {
     let sealTimer = 0;
 
     const play = (kind: Kind, label: string) => {
-      if (stage.burstKind === kind && stage.burst > 0.72) return;
       setNote(label);
-      setBanner({ id: Date.now(), label });
-      stage.jutsu = casts.findIndex((item) => item.kind === kind);
       if (motionReduced()) {
         document.documentElement.classList.add("fx-flash");
         window.setTimeout(() => document.documentElement.classList.remove("fx-flash"), 280);
@@ -73,8 +61,6 @@ export function Effects() {
 
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
       const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
       if (key in sealFor) {
         arrows = [...arrows, key].slice(-konami.length);
@@ -92,26 +78,20 @@ export function Effects() {
       }
       if (/^[a-z]$/.test(key)) {
         word = (word + key).slice(-12);
-        if (word.endsWith("katon")) play("katon", "火遁 · Fire Release");
-        if (word.endsWith("mokuton")) play("wood", "木遁 · Wood Release");
-        if (word.endsWith("hyoton")) play("ice", "氷遁 · Ice Release");
-        if (word.endsWith("amaterasu")) play("amaterasu", "天照 · Amaterasu");
-        if (word.endsWith("kirin")) play("kirin", "麒麟 · Kirin");
+        if (word.endsWith("katon")) play("katon", "Katon");
+        if (word.endsWith("amaterasu")) play("amaterasu", "Amaterasu");
+        if (word.endsWith("kirin")) play("kirin", "Kirin");
       }
-      if (key >= "1" && key <= "5") {
-        const cast = casts[Number(key) - 1];
-        play(cast.kind, cast.label);
-      }
+      const target = event.target as HTMLElement | null;
+      const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+      if (!typing && key === "1") play("katon", "Katon");
+      if (!typing && key === "2") play("amaterasu", "Amaterasu");
+      if (!typing && key === "3") play("kirin", "Kirin");
     };
 
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
       if (target?.closest("[data-sharingan]")) sharingan();
-    };
-    const onPointer = (event: PointerEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("a, button, input, textarea")) return;
-      stage.pulse = 1;
     };
     const onKirin = () => play("kirin", "Kirin");
     const onCrest = () => {
@@ -119,15 +99,25 @@ export function Effects() {
       window.setTimeout(() => setCrest(false), 2400);
     };
 
+    const litTimers = new WeakMap<Element, number>();
+    const onTap = (event: PointerEvent) => {
+      const panel = (event.target as HTMLElement | null)?.closest(".panel");
+      if (!panel) return;
+      panel.classList.add("is-lit");
+      const previous = litTimers.get(panel);
+      if (previous) window.clearTimeout(previous);
+      litTimers.set(panel, window.setTimeout(() => panel.classList.remove("is-lit"), 1200));
+    };
+
     window.addEventListener("keydown", onKey);
     document.addEventListener("click", onClick);
-    window.addEventListener("pointerdown", onPointer);
+    document.addEventListener("pointerup", onTap);
     window.addEventListener("fx:kirin", onKirin);
     window.addEventListener("fx:crest", onCrest);
     return () => {
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onClick);
-      window.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("pointerup", onTap);
       window.removeEventListener("fx:kirin", onKirin);
       window.removeEventListener("fx:crest", onCrest);
       window.clearTimeout(sealTimer);
@@ -155,12 +145,6 @@ export function Effects() {
       <p className="sr-only" aria-live="polite">
         {note}
       </p>
-      {banner ? (
-        <div className="jutsu-banner" key={banner.id}>
-          <p className="jp">{banner.label.split(" · ")[0]}</p>
-          <p>{banner.label.split(" · ")[1]}</p>
-        </div>
-      ) : null}
       <div className="fx-dim" />
       {crest ? (
         <div className="crest-pop" role="status">

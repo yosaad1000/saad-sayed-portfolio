@@ -23,20 +23,7 @@ export function FilmStage() {
   const stageRef = useRef<HTMLDivElement>(null);
   const frontRef = useRef<HTMLVideoElement>(null);
   const backRef = useRef<HTMLVideoElement>(null);
-  const echoRef = useRef<HTMLCanvasElement>(null);
   const [world, setWorld] = useState(false);
-
-  useEffect(() => {
-    if (!motionReduced()) return;
-    const contact = document.getElementById("contact");
-    if (!contact) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => contact.classList.toggle("is-in", entry.isIntersecting),
-      { threshold: 0.35 },
-    );
-    observer.observe(contact);
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     if (motionReduced()) return;
@@ -57,8 +44,6 @@ export function FilmStage() {
     let tier: "d" | "m" = window.matchMedia("(max-width: 800px)").matches ? "m" : "d";
     let raf = 0;
     let readySent = false;
-    let glitchTimer = 0;
-    let lastScroll = window.scrollY;
 
     const arm = (video: HTMLVideoElement) => {
       video.muted = true;
@@ -103,6 +88,59 @@ export function FilmStage() {
 
     let seeking = false;
     let seekTimer = 0;
+    const loopA = 0.28;
+    const loopB = 3.45;
+    const portalAt = 3.65;
+    let idle = true;
+    let idleTime = loopA;
+    let idleDir = 1;
+    let armScroll = 0;
+    let armTime = loopA;
+    let leftTop = false;
+    let wakeAt = 0;
+    let touchY = 0;
+    let lastTick = performance.now();
+    let litTimer = 0;
+    let litEl: HTMLElement | null = null;
+    live.idle = true;
+    document.documentElement.classList.add("is-idle");
+
+    const wake = () => {
+      if (!idle) return;
+      idle = false;
+      live.idle = false;
+      armScroll = window.scrollY;
+      armTime = Math.min(loopB, Math.max(loopA, idleTime));
+      shown = armTime;
+      target = armTime;
+      wakeAt = performance.now();
+      document.documentElement.classList.remove("is-idle");
+      document.documentElement.classList.add("is-awake");
+    };
+
+    const rest = () => {
+      idle = true;
+      live.idle = true;
+      live.portal = 0;
+      leftTop = false;
+      idleTime = Math.min(loopB, Math.max(loopA, shown));
+      document.documentElement.classList.add("is-idle");
+      document.documentElement.classList.remove("is-awake");
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaY > 2) wake();
+    };
+    const onTouchStart = (event: TouchEvent) => {
+      touchY = event.touches[0]?.clientY ?? 0;
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const y = event.touches[0]?.clientY ?? touchY;
+      if (touchY - y > 12) wake();
+    };
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
 
     function seekTo(video: HTMLVideoElement, time: number) {
       if (seeking || video.readyState < 2) return;
@@ -123,44 +161,59 @@ export function FilmStage() {
     }
 
     function tick() {
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - lastTick) / 1000);
+      lastTick = now;
       const scrolled = window.scrollY;
-      const dy = Math.abs(scrolled - lastScroll);
-      lastScroll = scrolled;
-      live.velocity += (Math.min(1, dy / 36) - live.velocity) * 0.2;
-      if (live.pulse > 0) live.pulse = Math.max(0, live.pulse - 0.018);
-      if (live.flash > 0) live.flash = Math.max(0, live.flash - 0.045);
+      if (idle && scrolled > 8) wake();
+      if (!idle && scrolled > 48) leftTop = true;
+      if (!idle && live.chapter === "intro" && scrolled < 4 && (leftTop || now - wakeAt > 700)) rest();
       const video = videos[active];
       const duration = video.duration;
-      if (Number.isFinite(duration) && duration > 0.05) {
+      const onDesk = live.chapter === "intro" && video.dataset.chapter === "intro";
+      if (idle && onDesk && Number.isFinite(duration) && duration > 1) {
+        if (video.readyState >= 2 && !video.seeking) {
+          idleTime += dt * idleDir * 0.95;
+          if (idleTime >= loopB) {
+            idleTime = loopB;
+            idleDir = -1;
+          } else if (idleTime <= loopA) {
+            idleTime = loopA;
+            idleDir = 1;
+          }
+          shown = idleTime;
+          target = idleTime;
+          if (Math.abs(video.currentTime - idleTime) > 1 / 36) {
+            try {
+              video.currentTime = idleTime;
+            } catch {
+              /* The next frame tries again. */
+            }
+          }
+        }
+        live.portal = 0;
+      } else if (Number.isFinite(duration) && duration > 0.05) {
         const end = Math.max(0, duration - 1 / 24);
-        target = videoProgress >= 0.995 ? end : videoProgress * end;
+        if (!idle && onDesk) {
+          const open = Math.min(1, Math.max(0, (scrolled - armScroll) / (window.innerHeight * 0.62)));
+          const from = Math.min(armTime, loopB);
+          const into = Math.max(from, portalAt);
+          const catchUp = Math.min(1, open / 0.22);
+          const through = Math.max(0, (open - 0.22) / 0.78);
+          target = Math.min(end, from + (into - from) * catchUp + (end - into) * through);
+          live.portal = Math.min(1, Math.max(0, (target - portalAt) / Math.max(0.2, end - portalAt)));
+        } else {
+          target = videoProgress >= 0.995 ? end : videoProgress * end;
+        }
         if (snap) {
           shown = target;
           snap = false;
+        } else if (Math.abs(target - shown) > 0.45 && !onDesk) {
+          shown = target;
+        } else {
+          shown += (target - shown) * 0.22;
         }
-      }
-      if (Math.abs(target - shown) > 0.45) shown = target;
-      else shown += (target - shown) * 0.22;
-      seekTo(video, shown);
-      const echo = echoRef.current;
-      if (echo && stage?.classList.contains("is-split") && video.readyState >= 2 && video.videoWidth > 0) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        const width = Math.max(2, Math.round(echo.clientWidth * dpr));
-        const height = Math.max(2, Math.round(echo.clientHeight * dpr));
-        if (echo.width !== width || echo.height !== height) {
-          echo.width = width;
-          echo.height = height;
-        }
-        const ctx = echo.getContext("2d");
-        if (ctx) {
-          const gap = Math.round(width * 0.04);
-          const pane = (width - gap) / 2;
-          const sourceWidth = video.videoWidth;
-          const sourceHeight = video.videoHeight;
-          ctx.clearRect(0, 0, width, height);
-          ctx.drawImage(video, 0, 0, sourceWidth * 0.68, sourceHeight, -pane * 0.06, 0, pane * 1.12, height);
-          ctx.drawImage(video, sourceWidth * 0.32, 0, sourceWidth * 0.68, sourceHeight, pane + gap, 0, pane * 1.12, height);
-        }
+        seekTo(video, shown);
       }
       raf = requestAnimationFrame(tick);
     }
@@ -186,8 +239,7 @@ export function FilmStage() {
         const vh = window.innerHeight;
         const contactTop = contact ? docTop(contact) : top + height * 0.86;
         const y = window.scrollY;
-        // The chained file ends on 08b's impact frame, then the scroll holds that frame
-        // while the black fire fills the screen and burns away.
+        // Hold the impact frame, then let the rest of the scroll drive the flame.
         const hitScroll = Math.max(top + vh * 0.85, contactTop - vh * 0.9);
         const settleScroll = Math.max(hitScroll + vh * 0.35, contactTop - vh * 0.06);
         videoProgress = Math.min(1, Math.max(0, (y - top) / Math.max(1, hitScroll - top)));
@@ -228,66 +280,21 @@ export function FilmStage() {
         window.dispatchEvent(new CustomEvent("film:chapter", { detail: id }));
         if (!first) {
           stage.classList.remove("is-slash");
-          stage.classList.remove("is-reveal");
           void stage.offsetWidth;
           stage.classList.add("is-slash");
-          stage.classList.add("is-reveal");
-          root.classList.remove("is-glitch");
-          void root.offsetWidth;
-          root.classList.add("is-glitch");
-          window.clearTimeout(glitchTimer);
-          glitchTimer = window.setTimeout(() => root.classList.remove("is-glitch"), 560);
+          litEl?.classList.remove("is-lit");
+          section.classList.add("is-lit");
+          litEl = section;
+          window.clearTimeout(litTimer);
+          litTimer = window.setTimeout(() => {
+            litEl?.classList.remove("is-lit");
+            litEl = null;
+          }, 1100);
         }
       }
       root.dataset.pace = chapter.pace ?? "hold";
       const edge = Math.min(progress, 1 - progress);
       stage.style.setProperty("--leak", chapter.leak ? Math.max(0, 1 - edge / 0.1).toFixed(3) : "0");
-
-      const phone = tier === "m";
-      const run = chapter.pace === "run";
-      let filmX = 0;
-      let filmY = 0;
-      let filmS = 1;
-      let filmR = 0;
-      let originX = 50;
-      if (run && id !== "fall") {
-        // The frame itself crosses the viewport, so the runner travels left to right.
-        const travel = phone ? 0.16 : 0.3;
-        filmX = (progress - 0.5) * window.innerWidth * travel * 2;
-        filmS = phone ? 1.06 : 1.12;
-        filmR = (progress - 0.5) * (phone ? 0.6 : 1.1);
-      } else if (run) {
-        filmX = (progress - 0.42) * (phone ? 48 : 110);
-        filmS = phone ? 1.04 : 1.1;
-        filmR = (progress - 0.5) * (phone ? 0.8 : 1.6);
-        originX = 44 + progress * 12;
-      } else if (id === "eye") {
-        const zoom = Math.sin(Math.min(1, progress) * Math.PI);
-        filmS = 1 + zoom * (phone ? 0.16 : 0.34);
-        filmY = zoom * (phone ? -8 : -18);
-      } else if (id === "clash") {
-        filmS = 1.06;
-        filmR = progress > 0.4 && progress < 0.76 ? Math.sin(progress * 18) * 1.4 : 0;
-      } else if (id === "intro") {
-        filmY = progress * (phone ? 10 : 26);
-        filmS = 1.05 - progress * 0.03;
-      } else if (id === "night") {
-        filmY = (progress - 0.5) * (phone ? 10 : 22);
-        filmS = 1.03;
-      } else if (id === "finale") {
-        filmS = 1 + Math.min(arrow, 0.35) * 0.05;
-      }
-      stage.style.setProperty("--film-x", `${filmX.toFixed(1)}px`);
-      stage.style.setProperty("--film-y", `${filmY.toFixed(1)}px`);
-      stage.style.setProperty("--film-s", filmS.toFixed(3));
-      stage.style.setProperty("--film-r", `${filmR.toFixed(2)}deg`);
-      stage.style.setProperty("--film-ox", `${originX.toFixed(1)}%`);
-      root.style.setProperty("--sweep", (run ? (progress - 0.5) * (phone ? 0.65 : 1) : 0).toFixed(3));
-      stage.classList.toggle("is-run", run && id !== "fall" && !phone);
-      stage.classList.toggle("is-split", id === "clash" && !phone && progress > 0.18 && progress < 0.86);
-      stage.classList.toggle("is-portal", id === "fall" && progress < 0.26);
-      if (id === "fall") stage.style.setProperty("--portal", `${(28 + Math.min(1, progress / 0.26) * 92).toFixed(0)}%`);
-      root.classList.toggle("is-scatter", id === "clash" && progress > 0.46 && progress < 0.74);
 
       if (chapter.impact) {
         const hit = progress > 0.46 && progress < 0.72;
@@ -302,25 +309,19 @@ export function FilmStage() {
           stage.classList.add("is-impact");
         }
         if (progress < 0.42 || progress > 0.8) delete stage.dataset.flashed;
-      } else if (id === "finale" && arrow > 0.01 && arrow < 0.36) {
-        const magnitude = Math.sin(((arrow - 0.01) / 0.35) * Math.PI);
-        stage.style.setProperty("--shake-x", `${(Math.sin(arrow * 80) * 14 * magnitude).toFixed(2)}px`);
-        stage.style.setProperty("--shake-y", `${(Math.cos(arrow * 64) * 8 * magnitude).toFixed(2)}px`);
-        stage.style.setProperty("--shake-s", (1 + magnitude * 0.03).toFixed(3));
-        if (arrow > 0.03 && arrow < 0.12 && stage.dataset.flashed !== "1") {
-          stage.dataset.flashed = "1";
-          stage.classList.remove("is-impact");
-          void stage.offsetWidth;
-          stage.classList.add("is-impact");
-        }
-        if (arrow < 0.02) delete stage.dataset.flashed;
+      } else if (id === "finale" && arrow > 0.01 && arrow < 0.32) {
+        const magnitude = Math.sin(((arrow - 0.01) / 0.31) * Math.PI);
+        stage.style.setProperty("--shake-x", `${(Math.sin(arrow * 80) * 10 * magnitude).toFixed(2)}px`);
+        stage.style.setProperty("--shake-y", `${(Math.cos(arrow * 64) * 6 * magnitude).toFixed(2)}px`);
+        stage.style.setProperty("--shake-s", (1 + magnitude * 0.02).toFixed(3));
       } else {
         stage.style.setProperty("--shake-x", "0px");
         stage.style.setProperty("--shake-y", "0px");
         stage.style.setProperty("--shake-s", "1");
         stage.classList.remove("is-impact");
-        delete stage.dataset.flashed;
       }
+      if (id === "fall") live.portal = Math.max(0, 0.55 * (1 - progress / 0.34));
+      else if (id !== "intro") live.portal = 0;
       stage.classList.toggle("is-chroma", Boolean(chapter.chroma) && progress > 0.38 && progress < 0.64);
     }
 
@@ -357,13 +358,17 @@ export function FilmStage() {
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(seekTimer);
-      window.clearTimeout(glitchTimer);
       trigger.kill();
       front.removeEventListener("canplay", onReady);
       window.removeEventListener("pointerdown", unlock);
       window.removeEventListener("intro:unlock", unlock);
       window.removeEventListener("intro:unlock", refresh);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.clearTimeout(litTimer);
+      document.documentElement.classList.remove("is-idle");
     };
   }, []);
 
@@ -385,8 +390,7 @@ export function FilmStage() {
       <div className="film-progress" />
       <div className="stage-shake">
         <video ref={frontRef} className="film" muted playsInline preload="auto" aria-hidden="true" />
-        <video ref={backRef} className="film" muted playsInline preload="auto" aria-hidden="true" />
-        <canvas ref={echoRef} className="film-echo" aria-hidden="true" />
+        <video ref={backRef} className="film" muted playsInline preload="none" aria-hidden="true" />
         <div className="vignette" />
         <svg className="speed" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {lines}

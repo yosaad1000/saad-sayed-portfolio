@@ -45,22 +45,21 @@ A 404 page is emitted as `out/404.html`.
 
 ## Motion
 
-The home page scrubs real video, and the frame itself pans, zooms, splits, and masks with the chapter. On the realm run the picture is a soft window that travels from the left of the viewport to the right. Scroll position sets a target `currentTime`, and a requestAnimationFrame loop eases toward that time. Each chapter is one H.264 file in `public/video/d` at 1920×1080, with a keyframe every six frames and no B-frames, so a seek lands on the requested picture without an all-intra file. Desktop chapters are CRF 18, except the finale, which is CRF 20 so the file stays under GitHub's 100MB limit. Viewports at 800px and under use `public/video/m` at 1280×720, CRF 23. The masters are upscaled with realesr-animevideov3 before that encode. Clips are muted and `playsinline`. The host has to answer range requests with 206, or the scrub stays on the first frame. `prefers-reduced-motion: reduce` shows the stills in `public/still` and does not scrub or start WebGL. The contact block stays hidden until the finale arrow hits, except when motion is reduced or JavaScript has not run.
+The home page is a full-bleed scrub. Before the first scroll or touch, the desk clip ping-pongs through the coding range. That gesture then opens the portal already in the clip, with a ring under the chair, and the scrub takes over. Scroll position sets a target `currentTime`, and a requestAnimationFrame loop eases toward it. Each chapter is its own H.264 file, loaded when the scroll reaches it and with the next one preloaded after the midpoint, so the first view is only the intro. Desktop files in `public/video/d` are 1920×1080, CRF 18, except the finale at CRF 20 so it stays under GitHub's 100MB limit. A keyframe every six frames and no B-frames keeps seeks on the requested picture. Viewports at 800px and under use `public/video/m` at 1280×720, CRF 23. Clips are muted and `playsinline`. The host has to answer range requests with 206, or the scrub stays on the first frame. `prefers-reduced-motion: reduce` shows the stills in `public/still` and does not scrub, loop, or start WebGL.
 
-A Three.js layer sits over the picture and follows the scroll. Katon (domain-warped fire, smoke, embers) plays in the fire chapter, frost and ice spikes in the ice chapter, swaying leaves in the forest, inky Amaterasu on the eye, and branching lightning on the clash. The shaders lean toward the cursor, brighten with scroll speed, and throw sparks on a click. The finale file chains the skeleton, the armor, the finished Susanoo, the flame bow, and the arrow. When that arrow hits, slow black flames with crimson edges fill the viewport, flash, shake, and burn away. The contact block then fades in on a dark scrim and stays clickable. Scrolling back runs the fire in reverse. Phones drop the heat-distortion pass, the ice spikes, and most of the particles. Reduced motion skips the fire and fades the contact in.
+Headings and cards take a short frost, ember, leaf, or lightning treatment on hover, tap, or when their section arrives. A Three.js layer sits over the picture: Katon fire in the fire chapter, Amaterasu on the eye chapter, Chidori lightning on the clash, and drifting embers and leaves. The finale file chains the skeleton, the armor, the finished Susanoo, the flame bow, and the arrow. When that arrow hits, black flames with crimson edges fill the viewport and burn away. The contact block then fades in on a dark scrim and stays clickable. Scrolling back runs the fire in reverse. Keys 1–3 cast the existing fire, Amaterasu, and lightning. The kunai cursor is hidden on touch. Reduced motion fades the contact in with no flame.
 
-Regenerate the scrubs from the 1440p mezzanines with:
+Regenerate the scrubs from the source clips with:
 
 ```bash
-MEZZ_DIR=/path/to/mezz node scripts/encode-scrub.mjs
+CLIP_DIR=/path/to/clips node scripts/encode-scrub.mjs
 ```
 
 ## Easter eggs
 
 These are interface jokes, not biography.
 
-- Open the kunai index. The buttons 火遁, 天照, and 麒麟 fire Katon, Amaterasu, and Kirin. Typing `katon`, `mokuton`, `hyoton`, `amaterasu`, or `kirin` does the same.
-- Keys 1 to 5 cast the hidden arena: fire, wood, ice, Amaterasu, and Kirin, on the page itself.
+- Open the kunai index. The buttons 火遁, 天照, and 麒麟 fire the Katon, Amaterasu, and Kirin shaders. Typing `katon`, `amaterasu`, or `kirin` does the same.
 - The Konami code (Up Up Down Down Left Right Left Right B A) toggles a Sharingan cursor. The 開眼 button in the eye chapter does the same.
 - Triple-click the kunai index for Kirin.
 - Five small leaf marks are hidden on the page. Finding all five shows a crest.

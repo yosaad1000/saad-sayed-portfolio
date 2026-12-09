@@ -7,7 +7,7 @@ export type ReelChapter = {
   arm?: boolean;
 };
 
-/** One short-GOP file per chapter, in scroll order. */
+/** One all-intra file per chapter, in scroll order. */
 export const reel: ReelChapter[] = [
   { id: "intro" },
   { id: "fall", pace: "run", leak: true },
