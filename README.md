@@ -47,10 +47,26 @@ A 404 page is emitted as `out/404.html`.
 
 ## Motion
 
-The intro, smooth scroll (Lenis), scroll-linked project reel (GSAP ScrollTrigger), and WebGL field turn off when the visitor has `prefers-reduced-motion: reduce`. The project reel also falls back to a normal document on narrow screens.
+The home page is a scroll-scrubbed frame sequence. Lenis smooths the scroll and GSAP ScrollTrigger pins the canvas. Desktop frames live in `public/cinema/d` (960px, 12fps). Viewports at 800px and under use `public/cinema/m` (560px, 8fps). `prefers-reduced-motion: reduce` shows the stills in `public/cinema/still` and does not scrub.
+
+Regenerate the frames from the source clips with:
+
+```bash
+CLIP_DIR=/path/to/clips node scripts/extract-frames.mjs
+```
+
+## Easter eggs
+
+These are interface jokes, not biography.
+
+- After the kunai scene, the buttons 火遁, 天照, and 麒麟 play fire, black flame, and lightning. Typing `katon`, `amaterasu`, or `kirin` does the same.
+- The Konami code (Up Up Down Down Left Right Left Right B A) toggles a Sharingan cursor. The 開眼 button in the eye chapter does the same.
+- Triple-click the kunai index for Kirin.
+- Five small leaf marks are hidden on the page. Finding all five shows a crest.
 
 ## Libraries
 
 - Next.js, React, and Tailwind are MIT.
-- Lenis, Three.js, and React Three Fiber are MIT.
+- Lenis is MIT.
 - GSAP is used under its standard no-charge license: https://gsap.com/standard-license.
+- The Japanese display subset is Zen Old Mincho, SIL Open Font License. See `src/fonts/OFL.txt`.

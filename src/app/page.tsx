@@ -1,19 +1,15 @@
-import { Contact } from "@/components/Contact";
-import { Hero } from "@/components/Hero";
-import { Practice } from "@/components/Practice";
-import { Projects } from "@/components/Projects";
-import { Record } from "@/components/Record";
-import { Statement } from "@/components/Statement";
+import { Chapters } from "@/components/Chapters";
+import { FilmStage } from "@/components/FilmStage";
+import { Preloader } from "@/components/Preloader";
 
 export default function Home() {
   return (
     <main id="content">
-      <Hero />
-      <Statement />
-      <Projects />
-      <Practice />
-      <Record />
-      <Contact />
+      <Preloader />
+      <div id="reel">
+        <FilmStage />
+        <Chapters />
+      </div>
     </main>
   );
 }

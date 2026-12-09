@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import Script from "next/script";
 import { jsonLd, person } from "@/data/site";
 import { bootScript } from "@/lib/boot-script";
-import { CustomCursor } from "@/components/CustomCursor";
-import { Nav } from "@/components/Nav";
-import { Preloader } from "@/components/Preloader";
+import { Effects } from "@/components/Effects";
+import { KunaiNav } from "@/components/KunaiNav";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import "./globals.css";
 
@@ -29,6 +29,13 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const mincho = localFont({
+  src: "../fonts/mincho-subset.woff2",
+  variable: "--font-jp",
+  display: "swap",
+  weight: "400",
+});
+
 export const metadata: Metadata = {
   title: {
     default: "Saad Sayed — AI Engineer",
@@ -39,7 +46,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090b09",
+  themeColor: "#070910",
   width: "device-width",
   initialScale: 1,
 };
@@ -48,7 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${instrument.variable} ${geistSans.variable} ${geistMono.variable} antialiased`}
+      className={`${instrument.variable} ${geistSans.variable} ${geistMono.variable} ${mincho.variable} antialiased`}
       suppressHydrationWarning
     >
       <body>
@@ -65,9 +72,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <SmoothScroll>
-          <Preloader />
-          <CustomCursor />
-          <Nav />
+          <KunaiNav />
+          <Effects />
           {children}
         </SmoothScroll>
       </body>

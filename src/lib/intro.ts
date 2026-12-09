@@ -20,7 +20,9 @@ export function syncRootClasses() {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wide = window.matchMedia("(min-width: 960px)").matches;
   root.classList.add("js");
+  root.dataset.tier = window.matchMedia("(max-width: 800px)").matches ? "m" : "d";
   root.classList.toggle("reduce-motion", reduce);
+  if (reduce) root.classList.add("kunai-armed");
   root.classList.toggle("can-pin", wide && !reduce);
   let seen = false;
   try {

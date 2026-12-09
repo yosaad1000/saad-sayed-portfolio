@@ -1,70 +1,58 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
-import { introShouldPlay } from "@/lib/intro";
-
-function finish(node: HTMLElement | null) {
-  try {
-    sessionStorage.setItem("ss-intro", "1");
-  } catch {
-    /* private mode */
-  }
-  document.documentElement.classList.add("intro-leave");
-  window.dispatchEvent(new Event("intro:done"));
-  window.setTimeout(() => {
-    document.documentElement.classList.add("skip-intro");
-    node?.remove();
-    window.dispatchEvent(new Event("intro:unlock"));
-  }, 760);
-}
+import { useEffect, useRef, useState } from "react";
+import { EyeMark } from "@/components/marks";
 
 export function Preloader() {
-  const root = useRef<HTMLDivElement>(null);
-  const count = useRef<HTMLSpanElement>(null);
-  const rule = useRef<HTMLSpanElement>(null);
+  const finishRef = useRef<() => void>(() => undefined);
+  const [leave, setLeave] = useState(false);
+  const [hide, setHide] = useState(false);
 
-  useLayoutEffect(() => {
-    const rootEl = document.documentElement;
-    if (rootEl.classList.contains("skip-intro") || !introShouldPlay()) {
-      rootEl.classList.add("skip-intro");
-      window.dispatchEvent(new Event("intro:done"));
+  useEffect(() => {
+    let closed = false;
+    const finish = () => {
+      if (closed) return;
+      closed = true;
+      const root = document.documentElement;
+      if (root.classList.contains("reduce-motion") || root.classList.contains("skip-intro")) {
+        window.dispatchEvent(new Event("intro:unlock"));
+        setHide(true);
+        return;
+      }
+      root.classList.add("intro-leave");
+      setLeave(true);
       window.dispatchEvent(new Event("intro:unlock"));
+      try {
+        sessionStorage.setItem("ss-intro", "1");
+      } catch {
+        /* private mode */
+      }
+      window.setTimeout(() => setHide(true), 720);
+    };
+    finishRef.current = finish;
+    const root = document.documentElement;
+    if (root.classList.contains("reduce-motion") || root.classList.contains("skip-intro")) {
+      finish();
       return;
     }
-
-    rootEl.classList.add("intro-js");
-    const started = performance.now();
-    const duration = 680;
-    let frame = 0;
-
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - started) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      const value = Math.round(eased * 100);
-      if (count.current) count.current.textContent = String(value).padStart(3, "0");
-      if (rule.current) rule.current.style.transform = `scaleX(${eased})`;
-      if (t < 1) frame = requestAnimationFrame(tick);
-      else finish(root.current);
+    window.addEventListener("film:ready", finish, { once: true });
+    const cap = window.setTimeout(finish, 2600);
+    return () => {
+      window.removeEventListener("film:ready", finish);
+      window.clearTimeout(cap);
     };
-
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
   }, []);
 
+  if (hide) return null;
+
   return (
-    <div className="preloader" ref={root} aria-hidden="true">
-      <div className="preloader-top">
-        <span>Saad Sayed</span>
-        <span>Portfolio</span>
-      </div>
-      <span className="preloader-count" ref={count}>
-        000
-      </span>
-      <div className="preloader-bottom">
-        <span>AI Engineer</span>
-        <span>Qbits Labs</span>
-      </div>
-      <span className="preloader-rule" ref={rule} />
+    <div className={`preloader ${leave ? "is-leave" : ""}`} role="status">
+      <EyeMark className="pre-eye" />
+      <p className="jp">序</p>
+      <p className="pre-name">Saad Sayed</p>
+      <button type="button" className="text-btn" onClick={() => finishRef.current()}>
+        Enter
+      </button>
     </div>
   );
 }
