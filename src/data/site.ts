@@ -424,11 +424,11 @@ export const skillGroups = [
 ] as const;
 
 export const navigation = [
-  { href: "#intro", label: "Intro" },
-  { href: "#eye", label: "About" },
-  { href: "#work", label: "Work" },
-  { href: "#practice", label: "Practice" },
-  { href: "#contact", label: "Contact" },
+  { href: "/#intro", label: "Intro" },
+  { href: "/#about", label: "About" },
+  { href: "/#work", label: "Work" },
+  { href: "/#practice", label: "Practice" },
+  { href: "/#contact", label: "Contact" },
 ] as const;
 
 export function getProject(slug: string) {

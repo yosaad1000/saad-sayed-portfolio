@@ -1,10 +1,11 @@
 /**
- * Scroll-scrub encodes from the 2560x1440 mezzanines.
- * Desktop is 1920x1080. Phones are 1280x720.
- * Short GOP (a keyframe every 6 frames, no B-frames) so currentTime stays exact
- * without the cost of an all-intra file.
+ * Scroll-scrub encodes for the five clips on the page.
+ * Desktop is 1920x1080, CRF 18. Phones are 1280x720, CRF 23.
+ * A keyframe every six frames and no B-frames keep seeks on the requested picture.
  *
- * MEZZ_DIR is the directory of {desk,fall,eye,...}.mp4 files.
+ * MEZZ_DIR holds {desk,eye,clash,ice,bow}.mp4.
+ * The bow mezzanine is the finished Susanoo drawing the bow, not the full finale.
+ * Manga panels in public/manga are separate stills and are not produced here.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, statSync } from "node:fs";
@@ -14,11 +15,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const mezzDir = process.env.MEZZ_DIR ?? "/tmp/mezz";
 const outRoot = join(root, "public", "video");
-
-const files = [
-  "desk", "fall", "eye", "clash", "mark", "ice", "burn", "woods",
-  "skel", "skelFull", "armor", "complete", "bow", "arrow",
-];
+const files = ["desk", "eye", "clash", "ice", "bow"];
 
 for (const name of files) {
   const path = join(mezzDir, `${name}.mp4`);
@@ -29,12 +26,11 @@ for (const name of files) {
 }
 
 function duration(name) {
-  const out = execFileSync("ffprobe", [
-    "-v", "error",
-    "-show_entries", "format=duration",
-    "-of", "csv=p=0",
-    join(mezzDir, `${name}.mp4`),
-  ], { encoding: "utf8" });
+  const out = execFileSync(
+    "ffprobe",
+    ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", join(mezzDir, `${name}.mp4`)],
+    { encoding: "utf8" },
+  );
   return Number(out.trim());
 }
 
@@ -43,43 +39,19 @@ const frame = 1 / 24;
 
 /** @type {Record<string, { file: string, start: number, end: number }[]>} */
 const chapters = {
-  intro: [{ file: "desk", start: 0, end: dur.desk }],
-  fall: [{ file: "fall", start: frame, end: dur.fall }],
+  desk: [{ file: "desk", start: 0, end: dur.desk }],
   eye: [{ file: "eye", start: frame, end: dur.eye }],
   clash: [{ file: "clash", start: 0, end: dur.clash }],
-  mark: [{ file: "mark", start: frame, end: dur.mark }],
   ice: [{ file: "ice", start: 0, end: dur.ice * 0.64 }],
-  fire: [
-    { file: "ice", start: dur.ice * 0.64, end: dur.ice },
-    { file: "burn", start: frame, end: dur.burn * 0.36 },
-  ],
-  forest: [
-    { file: "burn", start: dur.burn * 0.36, end: dur.burn },
-    { file: "woods", start: frame, end: dur.woods * 0.5 },
-  ],
-  night: [{ file: "woods", start: dur.woods * 0.5, end: dur.woods }],
-  // 07a–08b share a frame at each cut. Drop that frame so the scrub doesn't stutter.
-  finale: [
-    { file: "skel", start: 0, end: dur.skel },
-    { file: "skelFull", start: frame, end: dur.skelFull },
-    { file: "armor", start: frame, end: dur.armor },
-    { file: "complete", start: frame, end: dur.complete },
-    { file: "bow", start: frame, end: dur.bow },
-    { file: "arrow", start: frame, end: dur.arrow },
-  ],
+  bow: [{ file: "bow", start: 0, end: dur.bow }],
 };
 
 const posters = {
-  intro: ["desk", "2"],
-  fall: ["fall", "3.2"],
-  eye: ["eye", "3.6"],
-  clash: ["clash", "3.6"],
-  mark: ["mark", "3.5"],
-  ice: ["ice", "1.1"],
-  fire: ["ice", "5.1"],
-  forest: ["woods", "1.2"],
-  night: ["woods", "4.8"],
-  finale: ["complete", "6"],
+  desk: ["desk", "1.25"],
+  eye: ["eye", "3.2"],
+  clash: ["clash", "4.2"],
+  ice: ["ice", "1.6"],
+  bow: ["bow", "4.3"],
 };
 
 const tiers = [
@@ -97,7 +69,6 @@ function encode(parts, tier, dest) {
   }
   const indexOf = Object.fromEntries(used.map((file, index) => [file, index]));
   for (const file of used) args.push("-i", join(mezzDir, `${file}.mp4`));
-
   const labels = parts.map((part, index) => {
     const input = indexOf[part.file];
     const tag = `p${index}`;
@@ -135,20 +106,19 @@ for (const tier of tiers) {
   for (const [id, parts] of Object.entries(chapters)) {
     const dest = join(dir, `${id}.mp4`);
     encode(parts, tier, dest);
-    const size = statSync(dest).size;
-    console.log(`${tier.id} ${id} ${(size / 1024).toFixed(0)}KB`);
+    console.log(`${tier.id} ${id} ${(statSync(dest).size / 1024).toFixed(0)}KB`);
   }
 }
 
-const stillDir = join(root, "public", "still");
+const stillDir = join(root, "public", "poster");
 mkdirSync(stillDir, { recursive: true });
 for (const [id, [file, ss]] of Object.entries(posters)) {
   execFileSync("ffmpeg", [
     "-y", "-ss", ss, "-i", join(mezzDir, `${file}.mp4`),
     "-frames:v", "1",
-    "-vf", "scale=1920:1080:flags=lanczos",
-    "-c:v", "libwebp", "-quality", "76",
+    "-vf", "scale=1200:-1:flags=lanczos",
+    "-c:v", "libwebp", "-quality", "72",
     join(stillDir, `${id}.webp`),
   ], { stdio: "ignore" });
 }
-console.log("stills written");
+console.log("posters written");

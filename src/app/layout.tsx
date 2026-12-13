@@ -1,39 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
-import Script from "next/script";
+import type { ReactNode } from "react";
+import { Dela_Gothic_One, Geist } from "next/font/google";
 import { jsonLd, person } from "@/data/site";
-import { bootScript } from "@/lib/boot-script";
-import { Effects } from "@/components/Effects";
-import { KunaiNav } from "@/components/KunaiNav";
-import { SmoothScroll } from "@/components/SmoothScroll";
+import { InkMotion } from "@/components/InkMotion";
+import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
-const instrument = Instrument_Serif({
+const display = Dela_Gothic_One({
   weight: "400",
-  style: ["normal", "italic"],
   subsets: ["latin"],
-  variable: "--font-instrument",
+  variable: "--font-display",
   display: "swap",
 });
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const geist = Geist({
+  variable: "--font-sans",
   subsets: ["latin"],
   display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const mincho = localFont({
-  src: "../fonts/mincho-subset.woff2",
-  variable: "--font-jp",
-  display: "swap",
-  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -46,22 +29,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070910",
+  themeColor: "#070707",
   width: "device-width",
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${instrument.variable} ${geistSans.variable} ${geistMono.variable} ${mincho.variable} antialiased`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${display.variable} ${geist.variable}`}>
       <body>
-        <Script id="intro-boot" strategy="beforeInteractive">
-          {bootScript}
-        </Script>
+        <InkMotion />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -71,11 +48,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a className="skip" href="#content">
           Skip to content
         </a>
-        <SmoothScroll>
-          <KunaiNav />
-          <Effects />
-          {children}
-        </SmoothScroll>
+        <SiteHeader />
+        {children}
       </body>
     </html>
   );

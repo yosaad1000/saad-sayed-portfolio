@@ -1,26 +1,14 @@
-export type ReelChapter = {
-  id: string;
-  pace?: "run";
-  leak?: boolean;
-  impact?: boolean;
-  chroma?: boolean;
-  arm?: boolean;
-};
+/** Five short clips. Desktop files are 1920×1080, phone files are 1280×720. */
+export const clips = [
+  { id: "desk", label: "Desk" },
+  { id: "eye", label: "Eye" },
+  { id: "clash", label: "Kunai" },
+  { id: "ice", label: "Ice" },
+  { id: "bow", label: "Susanoo" },
+] as const;
 
-/** One all-intra file per chapter, in scroll order. */
-export const reel: ReelChapter[] = [
-  { id: "intro" },
-  { id: "fall", pace: "run", leak: true },
-  { id: "eye", chroma: true },
-  { id: "clash", impact: true },
-  { id: "mark", arm: true },
-  { id: "ice", pace: "run", leak: true, arm: true },
-  { id: "fire", pace: "run", leak: true, arm: true },
-  { id: "forest", pace: "run", leak: true, arm: true },
-  { id: "night", arm: true },
-  { id: "finale", arm: true },
-];
+export type ClipId = (typeof clips)[number]["id"];
 
-export function videoSrc(tier: "d" | "m", id: string) {
+export function videoSrc(tier: "d" | "m", id: ClipId) {
   return `/video/${tier}/${id}.mp4`;
 }
