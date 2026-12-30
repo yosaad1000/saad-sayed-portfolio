@@ -22,6 +22,7 @@ type HandwritingProps = {
   skip?: boolean;
   onDone?: () => void;
   onPen?: (pose: PenPose | null) => void;
+  decorative?: boolean;
 };
 
 export function Handwriting({
@@ -36,6 +37,7 @@ export function Handwriting({
   skip = false,
   onDone,
   onPen,
+  decorative = false,
 }: HandwritingProps) {
   const lines = useMemo(
     () =>
@@ -135,7 +137,7 @@ export function Handwriting({
 
   return (
     <div className="handwriting" style={{ minHeight: height }}>
-      <p className="sr-only">{text}</p>
+      {decorative ? null : <p className="sr-only">{text}</p>}
       <svg
         ref={svgRef}
         className={`hand-svg${complete ? " is-complete" : ""}`}

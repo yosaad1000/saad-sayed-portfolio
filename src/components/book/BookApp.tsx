@@ -316,7 +316,30 @@ export function BookApp() {
         </div>
       ) : null}
 
-      {mode === "letter" ? <LetterDesk onSent={() => setMode("thanks")} /> : null}
+      {mode === "letter" ? (
+        <LetterDesk
+          skip={skip}
+          speed={speed}
+          onWriting={setWriting}
+          onPen={(pose) => {
+            if (!pose) return;
+            const stage = stageRef.current;
+            if (!stage) return;
+            const box = stage.getBoundingClientRect();
+            setPen({
+              x: pose.x - box.left,
+              y: pose.y - box.top,
+              angle: pose.angle,
+            });
+            setPenOn(true);
+          }}
+          onSent={() => {
+            setWriting(false);
+            setPenOn(false);
+            setMode("thanks");
+          }}
+        />
+      ) : null}
 
       {mode === "thanks" ? (
         <div className="thanks-page">
@@ -348,7 +371,12 @@ export function BookApp() {
         y={penPose.y}
         angle={penPose.angle}
         writing={writing}
-        visible={penOn && mode !== "letter"}
+        visible={
+          penOn &&
+          mode !== "tear" &&
+          mode !== "thanks" &&
+          (mode !== "letter" || writing)
+        }
       />
 
       <p className="hint">
