@@ -1,9 +1,9 @@
-import { HomeReel } from "@/components/HomeReel";
+import { BookApp } from "@/components/book/BookApp";
 
 export default function Home() {
   return (
     <main id="content">
-      <HomeReel />
+      <BookApp />
     </main>
   );
 }
