@@ -25,13 +25,13 @@ const ORDER: FoldStep[] = [
 
 const HOLD_MS: Record<FoldStep, number> = {
   sheet: 420,
-  crease: 640,
-  half: 1200,
-  "nose-crease": 560,
-  nose: 1100,
-  "wing-crease": 560,
-  wings: 1100,
-  fly: 1600,
+  crease: 700,
+  half: 1300,
+  "nose-crease": 720,
+  nose: 1600,
+  "wing-crease": 900,
+  wings: 1700,
+  fly: 1700,
 };
 
 type PaperPlaneProps = {
@@ -90,23 +90,41 @@ export function PaperPlane({
             </div>
             <div className="plane-face plane-face-back" />
           </div>
-          <div className="plane-nose">
-            <div className="plane-face plane-face-front" />
-            <div className="plane-face plane-face-back" />
+          <div className="plane-strip">
+            <div className="plane-blank-body" />
+            <div className="nose-flap nose-flap-left">
+              <div className="flap-hinge">
+                <div className="flap-face flap-front" />
+                <div className="flap-face flap-back" />
+              </div>
+            </div>
+            <div className="nose-flap nose-flap-right">
+              <div className="flap-hinge">
+                <div className="flap-face flap-front" />
+                <div className="flap-face flap-back" />
+              </div>
+            </div>
+            <div className="wing-flap wing-flap-left">
+              <div className="flap-hinge">
+                <div className="flap-face flap-front" />
+                <div className="flap-face flap-back" />
+              </div>
+            </div>
+            <div className="wing-flap wing-flap-right">
+              <div className="flap-hinge">
+                <div className="flap-face flap-front" />
+                <div className="flap-face flap-back" />
+              </div>
+            </div>
+            <svg className="plane-creases plane-creases-strip" viewBox="0 0 240 620" aria-hidden="true">
+              <path className="crease crease-nose-l" d="M120 4 C116 70 64 146 2 223" />
+              <path className="crease crease-nose-r" d="M120 4 C126 72 178 148 238 223" />
+              <path className="crease crease-wing-l" d="M58 236 C56 360 54 480 52 608" />
+              <path className="crease crease-wing-r" d="M182 236 C184 360 186 480 188 608" />
+            </svg>
           </div>
-          <div className="plane-wing plane-wing-left">
-            <div className="plane-face plane-face-front" />
-            <div className="plane-face plane-face-back" />
-          </div>
-          <div className="plane-wing plane-wing-right">
-            <div className="plane-face plane-face-front" />
-            <div className="plane-face plane-face-back" />
-          </div>
-          <svg className="plane-creases" viewBox="0 0 480 620" aria-hidden="true">
+          <svg className="plane-creases plane-creases-sheet" viewBox="0 0 480 620" aria-hidden="true">
             <path className="crease crease-v" d="M240 18 C238 160 243 320 239 602" />
-            <path className="crease crease-nose" d="M252 172 C310 164 380 178 456 168" />
-            <path className="crease crease-wing-l" d="M292 220 C300 360 308 480 318 596" />
-            <path className="crease crease-wing-r" d="M428 220 C420 360 412 480 402 596" />
           </svg>
         </div>
       </div>

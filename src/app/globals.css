@@ -442,33 +442,38 @@ body {
 .honeypot { position: absolute; left: -9999px; }
 
 .phase-plane {
-  perspective: 1400px;
+  perspective: 900px;
 }
 
 .paper-plane {
   width: min(480px, calc(100vw - 32px));
-  height: min(620px, 78vh);
+  aspect-ratio: 480 / 620;
+  height: auto;
+  max-height: 78vh;
   position: relative;
+  transform-style: preserve-3d;
 }
 
 .plane-packet {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
+  transition: transform 0.55s ease;
 }
 
 .plane-half,
-.plane-nose,
-.plane-wing,
-.plane-face {
+.plane-face,
+.flap-face {
   position: absolute;
   background: var(--paper);
 }
 
-.plane-nose,
-.plane-wing,
 .plane-face {
   backface-visibility: hidden;
+}
+
+.flap-face {
+  backface-visibility: visible;
 }
 
 .plane-half {
@@ -476,11 +481,16 @@ body {
   bottom: 0;
   width: 50%;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+  transition: clip-path 0.95s ease-in-out;
 }
 
-.plane-face-front,
 .plane-half-right {
   overflow: hidden;
+}
+
+.plane-face-front {
+  overflow: hidden;
+  transform: translateZ(0.4px);
 }
 
 .plane-half-right { right: 0; }
@@ -488,19 +498,17 @@ body {
   left: 0;
   transform-origin: right center;
   transform-style: preserve-3d;
-  transition: transform 1.05s ease-in-out;
-  box-shadow: -10px 0 18px rgba(40, 28, 16, 0.16);
+  transition: transform 1.1s ease-in-out, clip-path 0.95s ease-in-out;
+  box-shadow: -12px 0 22px rgba(40, 28, 16, 0.2);
   z-index: 2;
 }
 
-.plane-face {
-  inset: 0;
-}
+.plane-face { inset: 0; }
 
 .plane-face-back {
   transform: rotateY(180deg);
   background:
-    linear-gradient(90deg, rgba(80, 60, 30, 0.08), transparent 18%),
+    linear-gradient(90deg, rgba(80, 60, 30, 0.1), transparent 22%),
     var(--paper-dark);
 }
 
@@ -535,41 +543,84 @@ body {
   white-space: pre-wrap;
 }
 
-.plane-nose,
-.plane-wing {
-  opacity: 0;
+.plane-strip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
   transform-style: preserve-3d;
   pointer-events: none;
+  z-index: 5;
 }
 
-.plane-nose {
-  left: 50%;
-  right: 0;
-  top: 0;
-  height: 34%;
-  transform-origin: center bottom;
+.plane-blank-body {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(80, 60, 30, 0.1), transparent 22%),
+    var(--paper-dark);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+  visibility: hidden;
+  transition: clip-path 0.9s ease-in-out;
+}
+
+.nose-flap,
+.wing-flap {
+  position: absolute;
+  opacity: 0;
   transform-style: preserve-3d;
-  z-index: 4;
-  box-shadow: 0 8px 16px rgba(40, 28, 16, 0.18);
 }
 
-.plane-wing-left,
-.plane-wing-right {
-  top: 34%;
+.nose-flap {
+  top: 0;
+  width: 50%;
+  height: 36%;
+}
+
+.nose-flap-left { left: 0; }
+.nose-flap-right { right: 0; }
+
+.wing-flap {
+  top: 36%;
   bottom: 0;
-  width: 36%;
-  z-index: 4;
-  box-shadow: 0 6px 12px rgba(40, 28, 16, 0.16);
+  width: 24%;
 }
 
-.plane-wing-left {
-  left: 50%;
-  transform-origin: right center;
+.wing-flap-left { left: 0; }
+.wing-flap-right { right: 0; }
+
+.flap-hinge {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.95s ease-in-out;
 }
 
-.plane-wing-right {
-  right: 0;
-  transform-origin: left center;
+.nose-flap-left .flap-hinge { transform-origin: 100% 0; }
+.nose-flap-right .flap-hinge { transform-origin: 0 0; }
+.wing-flap-left .flap-hinge { transform-origin: right center; }
+.wing-flap-right .flap-hinge { transform-origin: left center; }
+
+.flap-face { inset: 0; }
+
+.nose-flap-left .flap-face { clip-path: polygon(0 0, 100% 0, 0 100%); }
+.nose-flap-right .flap-face { clip-path: polygon(0 0, 100% 0, 100% 100%); }
+
+.flap-front {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.28), transparent 46%),
+    #efe4cc;
+  box-shadow: 0 10px 18px rgba(40, 28, 16, 0.22);
+}
+
+.nose-flap,
+.wing-flap {
+  z-index: 3;
+}
+
+.flap-back {
+  display: none;
 }
 
 .plane-creases {
@@ -577,7 +628,7 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 4;
+  z-index: 6;
   pointer-events: none;
   overflow: visible;
 }
@@ -597,8 +648,24 @@ body {
 .step-nose .crease-v,
 .step-wing-crease .crease-v,
 .step-wings .crease-v,
-.step-fly .crease-v {
-  animation: crease-draw 0.48s ease forwards;
+.step-fly .crease-v,
+.step-nose-crease .crease-nose-l,
+.step-nose-crease .crease-nose-r,
+.step-nose .crease-nose-l,
+.step-nose .crease-nose-r,
+.step-wing-crease .crease-nose-l,
+.step-wing-crease .crease-nose-r,
+.step-wings .crease-nose-l,
+.step-wings .crease-nose-r,
+.step-fly .crease-nose-l,
+.step-fly .crease-nose-r,
+.step-wing-crease .crease-wing-l,
+.step-wing-crease .crease-wing-r,
+.step-wings .crease-wing-l,
+.step-wings .crease-wing-r,
+.step-fly .crease-wing-l,
+.step-fly .crease-wing-r {
+  animation: crease-draw 0.5s ease forwards;
 }
 
 .step-half .plane-half-left,
@@ -617,72 +684,86 @@ body {
   transform: translateX(-25%);
 }
 
-.step-nose-crease .crease-nose,
-.step-nose .crease-nose,
-.step-wing-crease .crease-nose,
-.step-wings .crease-nose,
-.step-fly .crease-nose,
-.step-wing-crease .crease-wing-l,
-.step-wing-crease .crease-wing-r,
-.step-wings .crease-wing-l,
-.step-wings .crease-wing-r,
-.step-fly .crease-wing-l,
-.step-fly .crease-wing-r {
-  animation: crease-draw 0.42s ease forwards;
+.step-nose-crease .plane-half,
+.step-nose .plane-half,
+.step-wing-crease .plane-half,
+.step-wings .plane-half,
+.step-fly .plane-half {
+  visibility: hidden;
 }
 
-.step-nose .plane-nose,
-.step-wing-crease .plane-nose,
-.step-wings .plane-nose,
-.step-fly .plane-nose,
-.step-wings .plane-wing,
-.step-fly .plane-wing {
+.step-nose-crease .plane-blank-body,
+.step-nose .plane-blank-body,
+.step-wing-crease .plane-blank-body,
+.step-wings .plane-blank-body,
+.step-fly .plane-blank-body {
+  visibility: visible;
+}
+
+.step-nose .plane-blank-body,
+.step-wing-crease .plane-blank-body {
+  clip-path: polygon(50% 0, 100% 36%, 100% 100%, 0 100%, 0 36%);
+}
+
+.step-wings .plane-blank-body,
+.step-fly .plane-blank-body {
+  clip-path: polygon(50% 0, 76% 36%, 76% 100%, 24% 100%, 24% 36%);
+}
+
+.step-nose-crease .nose-flap,
+.step-nose .nose-flap,
+.step-wing-crease .nose-flap,
+.step-wings .nose-flap,
+.step-fly .nose-flap,
+.step-wing-crease .wing-flap,
+.step-wings .wing-flap,
+.step-fly .wing-flap {
   opacity: 1;
 }
 
-.step-nose .plane-nose,
-.step-wing-crease .plane-nose,
-.step-wings .plane-nose,
-.step-fly .plane-nose {
-  animation: fold-nose 0.95s ease-in-out forwards;
+.step-nose .nose-flap-left .flap-hinge,
+.step-wing-crease .nose-flap-left .flap-hinge,
+.step-wings .nose-flap-left .flap-hinge,
+.step-fly .nose-flap-left .flap-hinge {
+  transform: rotate3d(-0.474, 0.881, 0, -180deg);
 }
 
-.step-wings .plane-wing-left,
-.step-fly .plane-wing-left {
-  animation: fold-wing-left 0.95s ease-in-out forwards;
+.step-nose .nose-flap-right .flap-hinge,
+.step-wing-crease .nose-flap-right .flap-hinge,
+.step-wings .nose-flap-right .flap-hinge,
+.step-fly .nose-flap-right .flap-hinge {
+  transform: rotate3d(0.474, 0.881, 0, 180deg);
 }
 
-.step-wings .plane-wing-right,
-.step-fly .plane-wing-right {
-  animation: fold-wing-right 0.95s ease-in-out forwards;
+.step-wings .wing-flap-left .flap-hinge,
+.step-fly .wing-flap-left .flap-hinge {
+  transform: rotateY(180deg);
+}
+
+.step-wings .wing-flap-right .flap-hinge,
+.step-fly .wing-flap-right .flap-hinge {
+  transform: rotateY(-180deg);
+}
+
+.step-fly .wing-flap-left .flap-hinge {
+  transform: rotateY(158deg);
+}
+
+.step-fly .wing-flap-right .flap-hinge {
+  transform: rotateY(-158deg);
 }
 
 .step-fly .plane-packet {
-  animation: plane-flight 1.45s ease-in forwards;
+  animation: plane-flight 1.5s ease-in forwards;
 }
 
 @keyframes crease-draw {
   to { stroke-dashoffset: 0; }
 }
 
-@keyframes fold-nose {
-  from { transform: rotateX(0deg); }
-  to { transform: rotateX(-168deg); }
-}
-
-@keyframes fold-wing-left {
-  from { transform: rotateY(0deg); }
-  to { transform: rotateY(158deg); }
-}
-
-@keyframes fold-wing-right {
-  from { transform: rotateY(0deg); }
-  to { transform: rotateY(-158deg); }
-}
-
 @keyframes plane-flight {
   0% { transform: translate(-25%, 0) rotate(0deg) scale(1); }
-  100% { transform: translate(48vw, -62vh) rotate(18deg) scale(0.34); }
+  100% { transform: translate(42vw, -58vh) rotate(28deg) scale(0.42); }
 }
 
 .missing {
@@ -701,7 +782,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .torn-page, .paper-plane, .plane-packet, .plane-half-left, .plane-nose, .plane-wing, .open-book.is-flipping .recto {
+  .torn-page, .paper-plane, .plane-packet, .plane-half, .plane-half-left, .nose-flap, .wing-flap, .flap-hinge, .open-book.is-flipping .recto {
     animation: none;
     transition: none;
     transform: none;
