@@ -1,11 +1,12 @@
+import Link from "next/link";
+
 export default function NotFound() {
   return (
-    <main id="content" className="page missing">
-      <div className="panel">
-        <h1>Not in the index.</h1>
-        <p>That page is not part of this site.</p>
+    <main id="content" className="missing">
+      <div>
+        <h1>This page is not in the book.</h1>
         <p>
-          <a href="/">Back to the start</a>
+          <Link href="/">Return to the cover</Link>
         </p>
       </div>
     </main>
