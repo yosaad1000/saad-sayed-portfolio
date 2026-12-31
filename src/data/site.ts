@@ -28,8 +28,7 @@ export const statement = {
     "Layout-faithful documents.",
     "Benchmarks for coding agents.",
   ],
-  detail:
-    "R&D Engineer at Qbits Labs in Gurgaon, building LLM systems, RAG, and document AI. Based in Goa. B.Tech in Electronics and Communication from NIT Goa.",
+  detail: `${person.role} at ${person.company}, building LLM systems, RAG, and document AI. Based in ${person.location}.`,
 } as const;
 
 export const heroMeta = [
