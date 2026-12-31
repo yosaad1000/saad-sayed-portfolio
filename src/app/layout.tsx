@@ -1,21 +1,35 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Dela_Gothic_One, Geist } from "next/font/google";
+import { Doto, Geist_Mono, Instrument_Serif, Inter_Tight } from "next/font/google";
 import { jsonLd, person } from "@/data/site";
-import { InkMotion } from "@/components/InkMotion";
 import { SiteHeader } from "@/components/SiteHeader";
+import { Motion } from "@/components/Motion";
 import "./globals.css";
 
-const display = Dela_Gothic_One({
-  weight: "400",
+const sans = Inter_Tight({
   subsets: ["latin"],
-  variable: "--font-display",
+  variable: "--font-sans",
   display: "swap",
 });
 
-const geist = Geist({
-  variable: "--font-sans",
+const serif = Instrument_Serif({
+  weight: "400",
+  style: ["normal", "italic"],
   subsets: ["latin"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const dots = Doto({
+  subsets: ["latin"],
+  variable: "--font-dots",
+  display: "swap",
+  axes: ["ROND"],
+});
+
+const mono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
   display: "swap",
 });
 
@@ -29,16 +43,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070707",
+  themeColor: "#efeeea",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${geist.variable}`}>
+    <html
+      lang="en"
+      className={`${sans.variable} ${serif.variable} ${dots.variable} ${mono.variable}`}
+    >
       <body>
-        <InkMotion />
+        <Motion />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

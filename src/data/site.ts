@@ -423,11 +423,111 @@ export const skillGroups = [
   },
 ] as const;
 
+/** Drop a headshot at public/saad.jpg to replace the monogram circle. */
+export const photo = {
+  src: "/saad.jpg",
+  alt: "Saad Sayed",
+  monogram: "SS",
+} as const;
+
+export const hero = {
+  eyebrow: "AI Engineer · R&D",
+  place: "(Goa — 2026)",
+  greeting: "Hey, I’m",
+  roleLine: "An AI Engineer from Goa.",
+  blurb:
+    "I build LLM systems, RAG, agents, and document AI as an R&D engineer at Qbits Labs.",
+} as const;
+
+export const stats = [
+  { value: projects.length, suffix: "", label: "Selected projects", decimals: 0 },
+  {
+    value: projects.length + sideProjects.length,
+    suffix: "",
+    label: "Public repositories",
+    decimals: 0,
+  },
+  { value: 400, suffix: "+", label: "LeetCode problems", decimals: 0 },
+  { value: 8.27, suffix: "", label: "NIT Goa GPA", decimals: 2 },
+] as const;
+
+export const techStrip = [
+  "Python",
+  "TypeScript",
+  "PyTorch",
+  "vLLM",
+  "RAG",
+  "FastAPI",
+  "Next.js",
+  "React",
+  "Docker",
+  "Qdrant",
+  "LangGraph",
+  "OpenCV",
+] as const;
+
+export const services = [
+  {
+    name: "LLM Systems",
+    summary:
+      "Air-gapped review, retrieval, and agents served by self-hosted models instead of paid APIs.",
+    tags: ["RAG", "vLLM", "Agents", "Qdrant"],
+  },
+  {
+    name: "Document AI",
+    summary:
+      "Hybrid OCR that turns complex PDFs into editable documents and keeps their layout.",
+    tags: ["OCR", "Layout", "PostgreSQL", "React"],
+  },
+  {
+    name: "Computer Vision",
+    summary:
+      "Detection, recognition, and pathology models, from CCTV pipelines to slide heatmaps.",
+    tags: ["OpenCV", "YOLO", "DINOv2", "CLAM"],
+  },
+  {
+    name: "Agent Evaluation",
+    summary:
+      "Harbor tasks from real repositories, with static checks and offline fail-to-pass gates.",
+    tags: ["Harbor", "Docker", "Python", "Git"],
+  },
+  {
+    name: "Full-stack Apps",
+    summary:
+      "Product surfaces on Next.js, React, FastAPI, and PostgreSQL, packaged with Docker.",
+    tags: ["Next.js", "FastAPI", "TypeScript", "AWS EC2"],
+  },
+  {
+    name: "Edge AI",
+    summary:
+      "Quantized models on a Raspberry Pi and a MemryX accelerator for slide analysis.",
+    tags: ["INT4", "MemryX", "ResNet50", "Raspberry Pi"],
+  },
+] as const;
+
+export const practices = [
+  {
+    name: "Air-gapped code review.",
+    detail:
+      "Qbitcode runs on self-hosted vLLM, with SAST, an OSV scanner, and SARIF export for offline audits.",
+  },
+  {
+    name: "Layout-faithful documents.",
+    detail:
+      "QbitOcr keeps PDF structure through hybrid OCR, then lets a vLLM editing agent rebuild tables.",
+  },
+  {
+    name: "Benchmarks for coding agents.",
+    detail:
+      "CodeFactory turns a pinned repository into Harbor tasks and nine validation gates.",
+  },
+] as const;
+
 export const navigation = [
-  { href: "/#intro", label: "Intro" },
+  { href: "/#home", label: "Home" },
   { href: "/#about", label: "About" },
-  { href: "/#work", label: "Work" },
-  { href: "/#practice", label: "Practice" },
+  { href: "/#services", label: "Services" },
+  { href: "/#projects", label: "Projects" },
   { href: "/#contact", label: "Contact" },
 ] as const;
 
