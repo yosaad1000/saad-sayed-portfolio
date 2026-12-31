@@ -13,6 +13,8 @@ export const person = {
   companyLegal: "Qbits Labs Private Limited",
   location: "Goa, India",
   workLocation: "Gurgaon, India",
+  timeZone: "Asia/Kolkata",
+  timeZoneLabel: "IST",
   email: "yosaad1000@gmail.com",
   github: "https://github.com/yosaad1000",
   githubHandle: "yosaad1000",
@@ -28,8 +30,7 @@ export const statement = {
     "Layout-faithful documents.",
     "Benchmarks for coding agents.",
   ],
-  detail:
-    "R&D Engineer at Qbits Labs in Gurgaon, building LLM systems, RAG, and document AI. Based in Goa. B.Tech in Electronics and Communication from NIT Goa.",
+  detail: `${person.role} at ${person.company}, building LLM systems, RAG, and document AI. Based in ${person.location}.`,
 } as const;
 
 export const heroMeta = [
@@ -162,6 +163,7 @@ export type Project = {
   kicker: string;
   year: string;
   summary: string;
+  metric: string;
   highlights: string[];
   stack: string[];
   links: ProjectLink[];
@@ -175,6 +177,7 @@ export const projects: Project[] = [
     year: "2025–",
     summary:
       "A prompt-to-animated-website builder. Coding agents write and run a Next.js app inside a sandbox. No public users yet.",
+    metric: "No public users yet",
     highlights: [
       "Inngest Agent Kit agents write and run code in E2B sandboxes. The public repository describes the product as a platform to vibe-code animated websites.",
       "The app is Next.js and TypeScript, with tRPC, Prisma and PostgreSQL, and Clerk authentication.",
@@ -204,6 +207,7 @@ export const projects: Project[] = [
     year: "2026",
     summary:
       "Turns a real repository into Harbor benchmark tasks for evaluating AI coding agents. A five-stage pipeline, then nine validation gates.",
+    metric: "Nine validation gates",
     highlights: [
       "Stage 0 pins a commit. Stage 1 indexes the repo with no model call, then a read-only explorer agent writes a blueprint and citations are checked on disk.",
       "Stage 2 plans feature tasks from a controlled variation matrix and a critic screens them for rubric and leakage. Stage 3 builds the solution and the tests in two isolated git worktrees, so the test writer never sees the patch.",
@@ -221,6 +225,7 @@ export const projects: Project[] = [
     year: "2024–",
     summary:
       "Face-recognition attendance for classes. Teachers upload a group photo. Students enroll with an invite code.",
+    metric: "About 97% recognition accuracy",
     highlights: [
       "FastAPI, React, TypeScript, Supabase, Pinecone, and OpenCV, packaged with Docker. The resume places the deployment on AWS EC2.",
       "Check-in went from about 5 minutes to about 10 seconds. Recognition accuracy is about 97%, with about 15% fewer false positives.",
@@ -246,6 +251,7 @@ export const projects: Project[] = [
     year: "2025",
     summary:
       "A learning agent on Amazon Bedrock AgentCore and LangGraph, with retrieval, document extraction, and speech.",
+    metric: "About 80% lower vector-storage cost",
     highlights: [
       "LangGraph routes intents. Retrieval-augmented chat cites a knowledge base. Amazon Textract reads documents and Amazon Transcribe handles speech.",
       "Pinecone was chosen over OpenSearch Serverless for about 80% lower projected vector-storage cost.",
@@ -274,6 +280,7 @@ export const projects: Project[] = [
     year: "2026",
     summary:
       "A local architecture explorer for the active workspace. It reads source on disk and draws the map inside VS Code. No separate server.",
+    metric: "No separate server",
     highlights: [
       "Analyzes JavaScript, TypeScript, Python, and common source and configuration files. Generated folders are skipped. Limits are 2,500 files, 30 MB total, and 1 MB per file.",
       "Import links that resolve inside the workspace are marked verified. Function-call links, directory groupings, and flow summaries are labeled as inferred.",
@@ -290,6 +297,7 @@ export const projects: Project[] = [
     year: "2024",
     summary:
       "Skin-disease classification. The resume records a DINOv2 model at 94% across 36 diseases, deployed with Docker on AWS EC2.",
+    metric: "94% across 36 diseases",
     highlights: [
       "Team lead. Fine-tuned DINOv2 to 94% accuracy across 36 skin diseases and deployed it with Docker on AWS EC2.",
       "The public skin-disease-app repository is a FastAPI service: it classifies an uploaded image with a DINOv2 vision model, returns the top probabilities, and highlights the region with OpenCV. A Dockerfile is included.",
@@ -423,11 +431,115 @@ export const skillGroups = [
   },
 ] as const;
 
+/** Circles and the about portrait use the wide square at public/saad.jpg. */
+export const photo = {
+  src: "/saad.jpg",
+  alt: "Saad Sayed",
+  position: "56% 45%",
+  portraitSrc: "/saad.jpg",
+  portraitAlt: "Saad Sayed in a mountain meadow",
+  portraitPosition: "56% 42%",
+  monogram: "SS",
+} as const;
+
+export const hero = {
+  eyebrow: "AI Engineer · R&D",
+  place: "(Goa — 2026)",
+  greeting: "Hey, I’m",
+  roleLine: "An AI Engineer from Goa.",
+  blurb:
+    "I build LLM systems, RAG, agents, and document AI as an R&D engineer at Qbits Labs.",
+} as const;
+
+export const stats = [
+  { value: projects.length, suffix: "", label: "Selected projects", decimals: 0 },
+  {
+    value: projects.length + sideProjects.length,
+    suffix: "",
+    label: "Public repositories",
+    decimals: 0,
+  },
+  { value: 400, suffix: "+", label: "LeetCode problems", decimals: 0 },
+  { value: 8.27, suffix: "", label: "NIT Goa GPA", decimals: 2 },
+] as const;
+
+export const techStrip = [
+  "Python",
+  "TypeScript",
+  "PyTorch",
+  "vLLM",
+  "RAG",
+  "FastAPI",
+  "Next.js",
+  "React",
+  "Docker",
+  "Qdrant",
+  "LangGraph",
+  "OpenCV",
+] as const;
+
+export const services = [
+  {
+    name: "LLM Systems",
+    summary:
+      "Air-gapped review, retrieval, and agents served by self-hosted models instead of paid APIs.",
+    tags: ["RAG", "vLLM", "Agents", "Qdrant"],
+  },
+  {
+    name: "Document AI",
+    summary:
+      "Hybrid OCR that turns complex PDFs into editable documents and keeps their layout.",
+    tags: ["OCR", "Layout", "PostgreSQL", "React"],
+  },
+  {
+    name: "Computer Vision",
+    summary:
+      "Detection, recognition, and pathology models, from CCTV pipelines to slide heatmaps.",
+    tags: ["OpenCV", "YOLO", "DINOv2", "CLAM"],
+  },
+  {
+    name: "Agent Evaluation",
+    summary:
+      "Harbor tasks from real repositories, with static checks and offline fail-to-pass gates.",
+    tags: ["Harbor", "Docker", "Python", "Git"],
+  },
+  {
+    name: "Full-stack Apps",
+    summary:
+      "Product surfaces on Next.js, React, FastAPI, and PostgreSQL, packaged with Docker.",
+    tags: ["Next.js", "FastAPI", "TypeScript", "AWS EC2"],
+  },
+  {
+    name: "Edge AI",
+    summary:
+      "Quantized models on a Raspberry Pi and a MemryX accelerator for slide analysis.",
+    tags: ["INT4", "MemryX", "ResNet50", "Raspberry Pi"],
+  },
+] as const;
+
+export const practices = [
+  {
+    name: "Air-gapped code review.",
+    detail:
+      "Qbitcode runs on self-hosted vLLM, with SAST, an OSV scanner, and SARIF export for offline audits.",
+  },
+  {
+    name: "Layout-faithful documents.",
+    detail:
+      "QbitOcr keeps PDF structure through hybrid OCR, then lets a vLLM editing agent rebuild tables.",
+  },
+  {
+    name: "Benchmarks for coding agents.",
+    detail:
+      "CodeFactory turns a pinned repository into Harbor tasks and nine validation gates.",
+  },
+] as const;
+
 export const navigation = [
-  { href: "/#intro", label: "Intro" },
-  { href: "/#about", label: "About" },
+  { href: "/#home", label: "Home" },
   { href: "/#work", label: "Work" },
-  { href: "/#practice", label: "Practice" },
+  { href: "/#about", label: "About" },
+  { href: "/#experience", label: "Experience" },
   { href: "/#contact", label: "Contact" },
 ] as const;
 

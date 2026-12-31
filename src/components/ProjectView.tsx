@@ -1,4 +1,8 @@
+import Link from "next/link";
+import { ViewTransition } from "react";
 import type { Project } from "@/data/site";
+import { ProjectVisual } from "@/components/ProjectVisual";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export function ProjectView({
   project,
@@ -12,48 +16,56 @@ export function ProjectView({
   next: Project;
 }) {
   return (
-    <article className="case">
-      <header className="panel">
-        <a className="back" href="/#work">
-          Index
-        </a>
-        <p className="kicker">
-          {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} · {project.kicker}
+    <>
+      <main id="content" className="case wrap">
+        <p className="eyebrow">
+          {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
         </p>
-        <h1>{project.name}</h1>
-        <p className="bubble">{project.summary}</p>
-      </header>
-      <dl className="panel case-facts">
-        <div>
-          <dt>Year</dt>
-          <dd>{project.year}</dd>
-        </div>
-        <div>
-          <dt>Stack</dt>
-          <dd>{project.stack.join(", ")}</dd>
-        </div>
-        {project.links.map((link) => (
-          <div key={link.href}>
-            <dt>{link.label}</dt>
-            <dd>
-              <a href={link.href}>{link.href.replace(/^https?:\/\//, "")}</a>
-            </dd>
+        <p className="eyebrow">{project.kicker}</p>
+        <h1>
+          {project.name}
+          <em> {project.year}</em>
+        </h1>
+        <p className="lede">{project.summary}</p>
+        <ViewTransition name={`project-${project.slug}`}>
+          <div className="case-visual">
+            <ProjectVisual project={project} />
           </div>
-        ))}
-      </dl>
-      <ol className="panel points">
-        {project.highlights.map((highlight, item) => (
-          <li key={highlight}>
-            <span className="num">{String(item + 1).padStart(2, "0")}</span>
-            <span>{highlight}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="next-case">
-        <a href={`/work/${next.slug}/`}>
-          Next <strong>{next.name}</strong>
-        </a>
-      </p>
-    </article>
+        </ViewTransition>
+        <dl className="case-facts">
+          <div>
+            <dt>Year</dt>
+            <dd>{project.year}</dd>
+          </div>
+          <div>
+            <dt>Stack</dt>
+            <dd>{project.stack.join(", ")}</dd>
+          </div>
+          {project.links.map((link) => (
+            <div key={link.href}>
+              <dt>{link.label}</dt>
+              <dd>
+                <a href={link.href}>{link.href.replace(/^https?:\/\//, "")}</a>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <ol className="points">
+          {project.highlights.map((highlight, item) => (
+            <li key={highlight}>
+              <span className="eyebrow">{String(item + 1).padStart(2, "0")}</span>
+              <span>{highlight}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="case-nav">
+          <Link href="/#work">All projects</Link>
+          <Link href={`/work/${next.slug}/`}>
+            Next <strong>{next.name}</strong>
+          </Link>
+        </p>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

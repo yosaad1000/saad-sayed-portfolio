@@ -29,9 +29,5 @@ export default async function WorkPage({ params }: { params: Promise<Params> }) 
   const index = projects.findIndex((item) => item.slug === project.slug);
   const next = projects[(index + 1) % projects.length];
 
-  return (
-    <main id="content">
-      <ProjectView project={project} index={index} total={projects.length} next={next} />
-    </main>
-  );
+  return <ProjectView project={project} index={index} total={projects.length} next={next} />;
 }

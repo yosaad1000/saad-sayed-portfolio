@@ -1,9 +1,5 @@
-import { HomeReel } from "@/components/HomeReel";
+import { HomePage } from "@/components/HomePage";
 
 export default function Home() {
-  return (
-    <main id="content">
-      <HomeReel />
-    </main>
-  );
+  return <HomePage />;
 }
