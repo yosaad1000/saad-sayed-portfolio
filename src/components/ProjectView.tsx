@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import type { Project } from "@/data/site";
 import { ProjectVisual } from "@/components/ProjectVisual";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -26,9 +27,11 @@ export function ProjectView({
           <em> {project.year}</em>
         </h1>
         <p className="lede">{project.summary}</p>
-        <div className="case-visual">
-          <ProjectVisual project={project} />
-        </div>
+        <ViewTransition name={`project-${project.slug}`}>
+          <div className="case-visual">
+            <ProjectVisual project={project} />
+          </div>
+        </ViewTransition>
         <dl className="case-facts">
           <div>
             <dt>Year</dt>
@@ -56,7 +59,7 @@ export function ProjectView({
           ))}
         </ol>
         <p className="case-nav">
-          <Link href="/#projects">All projects</Link>
+          <Link href="/#work">All projects</Link>
           <Link href={`/work/${next.slug}/`}>
             Next <strong>{next.name}</strong>
           </Link>

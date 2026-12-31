@@ -11,101 +11,121 @@ import {
   skillGroups,
   statement,
   stats,
-  techStrip,
 } from "@/data/site";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { Counter } from "@/components/Counter";
+import { DotField } from "@/components/DotField";
+import { LocalClock } from "@/components/LocalClock";
 import { Portrait } from "@/components/Portrait";
 import { ProjectVisual } from "@/components/ProjectVisual";
 import { SiteFooter } from "@/components/SiteFooter";
+import { TechMarquee } from "@/components/TechMarquee";
 
 export function HomePage() {
-  const gallery = projects.slice(0, 4);
-
   return (
     <>
       <main id="content">
         <section className="hero wrap" id="home">
+          <DotField />
           <div className="hero-meta">
             <p className="eyebrow">{hero.eyebrow}</p>
-            <p className="eyebrow">{hero.place}</p>
+            <LocalClock />
           </div>
-          <h1 className="hero-title">
-            <span className="hero-line">
-              {hero.greeting}
-              <Portrait />
-            </span>
-            <span className="hero-line hero-name">
-              <em>{person.given}</em> <span className="hero-family">{person.family}</span>
-            </span>
-          </h1>
-          <div className="hero-foot">
-            <div className="hero-actions">
-              <a className="btn" href="#projects">
-                Explore My Work
-                <span className="dot" aria-hidden="true" />
-              </a>
-              <a className="text-link" href={`mailto:${person.email}`}>
-                Email Me
-                <span className="dot dark" aria-hidden="true" />
-              </a>
+          <div className="hero-stage">
+            <div className="hero-copy-block">
+              <p className="hero-kicker">{hero.greeting}</p>
+              <h1>
+                <em>{person.given}</em> {person.family}
+              </h1>
+              <p className="hero-role">{hero.roleLine}</p>
+              <p className="hero-blurb">{hero.blurb}</p>
+              <div className="hero-actions">
+                <a className="btn" href="#work">
+                  See the work
+                  <span className="dot" aria-hidden="true" />
+                </a>
+                <a className="text-link" href={`mailto:${person.email}`}>
+                  {person.email}
+                  <span className="dot dark" aria-hidden="true" />
+                </a>
+              </div>
             </div>
-            <div className="hero-copy">
-              <h2>{hero.roleLine}</h2>
-              <p>{hero.blurb}</p>
-            </div>
-          </div>
-          <div className="hero-gallery" aria-hidden="true">
-            {gallery.map((project, index) => (
-              <Link
-                key={project.slug}
-                href={`/work/${project.slug}/`}
-                className={`hero-shot shot-${index + 1}`}
-              >
-                <ProjectVisual project={project} compact />
-                <span>
-                  <b>{String(index + 1).padStart(2, "0")}</b>
-                  {project.name}
-                </span>
-              </Link>
-            ))}
+            <Portrait />
           </div>
         </section>
 
-        <section className="stats wrap" aria-label="Record">
-          {stats.map((stat) => (
-            <div className="stat" data-reveal key={stat.label}>
-              <Counter
-                value={stat.value}
-                suffix={stat.suffix}
-                decimals={stat.decimals}
-              />
-              <p>{stat.label}</p>
-            </div>
-          ))}
-        </section>
+        <TechMarquee />
 
-        <section className="trust wrap">
-          <div className="trust-head" data-reveal>
-            <p className="eyebrow">Tools I work with</p>
-            <p>
-              Languages, models, and infrastructure from the work at Qbits Labs
-              and the public repositories.
+        <section className="projects wrap" id="work">
+          <div className="section-head">
+            <p className="eyebrow" data-reveal>
+              Work
             </p>
+            <div>
+              <h2 data-reveal>
+                Selected systems,
+                <br />
+                <em>built to run.</em>
+              </h2>
+              <p data-reveal>
+                Public repositories and internal systems. Omnivibe is still in
+                development, with no public users yet.
+              </p>
+            </div>
           </div>
-          <ul className="tech-strip">
-            {techStrip.map((item) => (
-              <li data-reveal key={item}>
-                {item}
-              </li>
+          <div className="bento">
+            {projects.map((project, index) => (
+              <article
+                className={`project-card span-${index === 0 || index === 5 ? "wide" : "std"}`}
+                data-reveal
+                key={project.slug}
+              >
+                <Link href={`/work/${project.slug}/`}>
+                  <div className="project-top">
+                    <span className="chip">{project.kicker}</span>
+                    <span className="chip num">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <ViewTransition name={`project-${project.slug}`}>
+                    <ProjectVisual project={project} />
+                  </ViewTransition>
+                  <h3>{project.name}</h3>
+                  <p>{project.summary}</p>
+                  <div className="project-reveal">
+                    <p className="metric">{project.metric}</p>
+                    <ul>
+                      {project.stack.slice(0, 4).map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <span className="view">
+                    Open case study
+                    <span className="dot" aria-hidden="true" />
+                  </span>
+                </Link>
+              </article>
             ))}
-          </ul>
+          </div>
+          <div className="sides" data-reveal>
+            <p className="eyebrow">Also on GitHub</p>
+            <ul>
+              {sideProjects.map((project) => (
+                <li key={project.href}>
+                  <a href={project.href}>{project.name}</a>
+                  <p>{project.note}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         <section className="about" id="about">
           <div className="wrap about-grid">
             <p className="eyebrow" data-reveal>
-              About introduction
+              About
             </p>
             <div className="about-copy">
               <h2 data-reveal>
@@ -120,7 +140,7 @@ export function HomePage() {
                 {education.end}. GPA {education.gpa}.
               </p>
               <a className="text-link" href="#experience" data-reveal>
-                More about me
+                Experience
                 <span className="dot dark" aria-hidden="true" />
               </a>
             </div>
@@ -130,103 +150,6 @@ export function HomePage() {
           </div>
         </section>
 
-        <section className="projects wrap" id="projects">
-          <div className="section-head">
-            <p className="eyebrow" data-reveal>
-              Featured projects
-            </p>
-            <div>
-              <h2 data-reveal>
-                Selected work,
-                <br />
-                <em>made with intent.</em>
-              </h2>
-              <p data-reveal>
-                Public repositories and internal systems. Omnivibe is still in
-                development, with no public users yet.
-              </p>
-            </div>
-          </div>
-          <div className="project-grid">
-            {projects.map((project, index) => (
-              <article className="project-card" data-reveal key={project.slug}>
-                <Link href={`/work/${project.slug}/`}>
-                  <div className="project-top">
-                    <span className="chip">{project.kicker}</span>
-                    <span className="chip num">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                  </div>
-                  <ProjectVisual project={project} />
-                  <h3>{project.name}</h3>
-                  <p>{project.summary}</p>
-                  <span className="view">
-                    View Project
-                    <span className="dot" aria-hidden="true" />
-                  </span>
-                </Link>
-              </article>
-            ))}
-          </div>
-          <p className="center-cta">
-            <a className="btn" href={person.github}>
-              Explore All Projects
-              <span className="dot" aria-hidden="true" />
-            </a>
-          </p>
-          <div className="sides" data-reveal>
-            <p className="eyebrow">Also on GitHub</p>
-            <ul>
-              {sideProjects.map((project) => (
-                <li key={project.href}>
-                  <a href={project.href}>{project.name}</a>
-                  <p>{project.note}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="services wrap" id="services">
-          <div className="section-head">
-            <p className="eyebrow" data-reveal>
-              Services
-            </p>
-            <div>
-              <h2 data-reveal>
-                Practice across
-                <br />
-                <em>models and systems.</em>
-              </h2>
-              <p data-reveal>
-                The work sits in LLM systems, documents, vision, evaluation, and
-                the apps around them.
-              </p>
-            </div>
-          </div>
-          <ol className="service-list">
-            {services.map((service, index) => (
-              <li data-reveal key={service.name}>
-                <div className="service-title">
-                  <h3>{service.name}</h3>
-                  <span className="service-orb" aria-hidden="true" />
-                  <span className="eyebrow">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </div>
-                <div className="service-meta">
-                  <p>{service.summary}</p>
-                  <ul>
-                    {service.tags.map((tag) => (
-                      <li key={tag}>{tag}</li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
         <section className="experience" id="experience">
           <div className="wrap">
             <div className="section-head">
@@ -234,9 +157,9 @@ export function HomePage() {
                 Experience
               </p>
               <h2 data-reveal>
-                Experience built
+                Roles, then
                 <br />
-                <em>through systems.</em>
+                <em>the systems inside them.</em>
               </h2>
             </div>
             <ol className="roles">
@@ -283,17 +206,30 @@ export function HomePage() {
           </div>
         </section>
 
-        <section className="practice wrap">
+        <section className="practice wrap" id="practice">
           <div className="section-head">
             <p className="eyebrow" data-reveal>
               Practice
             </p>
             <h2 data-reveal>
-              The work is never
+              Where the work
               <br />
-              <em>just a demo.</em>
+              <em>actually sits.</em>
             </h2>
           </div>
+          <ul className="practice-list">
+            {services.map((service) => (
+              <li data-reveal key={service.name}>
+                <h3>{service.name}</h3>
+                <p>{service.summary}</p>
+                <ul>
+                  {service.tags.map((tag) => (
+                    <li key={tag}>{tag}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
           <div className="practice-grid">
             {practices.map((item, index) => (
               <article data-reveal key={item.name}>
@@ -315,6 +251,18 @@ export function HomePage() {
               <br />
               <em>study and contests.</em>
             </h2>
+          </div>
+          <div className="stats" aria-label="Record">
+            {stats.map((stat) => (
+              <div className="stat" data-reveal key={stat.label}>
+                <Counter
+                  value={stat.value}
+                  suffix={stat.suffix}
+                  decimals={stat.decimals}
+                />
+                <p>{stat.label}</p>
+              </div>
+            ))}
           </div>
           <ul className="achieve">
             {achievements.map((item) => (

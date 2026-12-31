@@ -13,6 +13,8 @@ export const person = {
   companyLegal: "Qbits Labs Private Limited",
   location: "Goa, India",
   workLocation: "Gurgaon, India",
+  timeZone: "Asia/Kolkata",
+  timeZoneLabel: "IST",
   email: "yosaad1000@gmail.com",
   github: "https://github.com/yosaad1000",
   githubHandle: "yosaad1000",
@@ -161,6 +163,7 @@ export type Project = {
   kicker: string;
   year: string;
   summary: string;
+  metric: string;
   highlights: string[];
   stack: string[];
   links: ProjectLink[];
@@ -174,6 +177,7 @@ export const projects: Project[] = [
     year: "2025–",
     summary:
       "A prompt-to-animated-website builder. Coding agents write and run a Next.js app inside a sandbox. No public users yet.",
+    metric: "No public users yet",
     highlights: [
       "Inngest Agent Kit agents write and run code in E2B sandboxes. The public repository describes the product as a platform to vibe-code animated websites.",
       "The app is Next.js and TypeScript, with tRPC, Prisma and PostgreSQL, and Clerk authentication.",
@@ -203,6 +207,7 @@ export const projects: Project[] = [
     year: "2026",
     summary:
       "Turns a real repository into Harbor benchmark tasks for evaluating AI coding agents. A five-stage pipeline, then nine validation gates.",
+    metric: "Nine validation gates",
     highlights: [
       "Stage 0 pins a commit. Stage 1 indexes the repo with no model call, then a read-only explorer agent writes a blueprint and citations are checked on disk.",
       "Stage 2 plans feature tasks from a controlled variation matrix and a critic screens them for rubric and leakage. Stage 3 builds the solution and the tests in two isolated git worktrees, so the test writer never sees the patch.",
@@ -220,6 +225,7 @@ export const projects: Project[] = [
     year: "2024–",
     summary:
       "Face-recognition attendance for classes. Teachers upload a group photo. Students enroll with an invite code.",
+    metric: "About 97% recognition accuracy",
     highlights: [
       "FastAPI, React, TypeScript, Supabase, Pinecone, and OpenCV, packaged with Docker. The resume places the deployment on AWS EC2.",
       "Check-in went from about 5 minutes to about 10 seconds. Recognition accuracy is about 97%, with about 15% fewer false positives.",
@@ -245,6 +251,7 @@ export const projects: Project[] = [
     year: "2025",
     summary:
       "A learning agent on Amazon Bedrock AgentCore and LangGraph, with retrieval, document extraction, and speech.",
+    metric: "About 80% lower vector-storage cost",
     highlights: [
       "LangGraph routes intents. Retrieval-augmented chat cites a knowledge base. Amazon Textract reads documents and Amazon Transcribe handles speech.",
       "Pinecone was chosen over OpenSearch Serverless for about 80% lower projected vector-storage cost.",
@@ -273,6 +280,7 @@ export const projects: Project[] = [
     year: "2026",
     summary:
       "A local architecture explorer for the active workspace. It reads source on disk and draws the map inside VS Code. No separate server.",
+    metric: "No separate server",
     highlights: [
       "Analyzes JavaScript, TypeScript, Python, and common source and configuration files. Generated folders are skipped. Limits are 2,500 files, 30 MB total, and 1 MB per file.",
       "Import links that resolve inside the workspace are marked verified. Function-call links, directory groupings, and flow summaries are labeled as inferred.",
@@ -289,6 +297,7 @@ export const projects: Project[] = [
     year: "2024",
     summary:
       "Skin-disease classification. The resume records a DINOv2 model at 94% across 36 diseases, deployed with Docker on AWS EC2.",
+    metric: "94% across 36 diseases",
     highlights: [
       "Team lead. Fine-tuned DINOv2 to 94% accuracy across 36 skin diseases and deployed it with Docker on AWS EC2.",
       "The public skin-disease-app repository is a FastAPI service: it classifies an uploaded image with a DINOv2 vision model, returns the top probabilities, and highlights the region with OpenCV. A Dockerfile is included.",
@@ -422,14 +431,14 @@ export const skillGroups = [
   },
 ] as const;
 
-/** Headshot circles use public/saad.jpg. The about portrait uses public/saad-portrait.jpg. */
+/** Circles and the about portrait use the wide square at public/saad.jpg. */
 export const photo = {
   src: "/saad.jpg",
   alt: "Saad Sayed",
-  position: "50% 42%",
-  portraitSrc: "/saad-portrait.jpg",
-  portraitAlt: "Saad Sayed standing in a mountain meadow",
-  portraitPosition: "50% 28%",
+  position: "56% 45%",
+  portraitSrc: "/saad.jpg",
+  portraitAlt: "Saad Sayed in a mountain meadow",
+  portraitPosition: "56% 42%",
   monogram: "SS",
 } as const;
 
@@ -528,9 +537,9 @@ export const practices = [
 
 export const navigation = [
   { href: "/#home", label: "Home" },
+  { href: "/#work", label: "Work" },
   { href: "/#about", label: "About" },
-  { href: "/#services", label: "Services" },
-  { href: "/#projects", label: "Projects" },
+  { href: "/#experience", label: "Experience" },
   { href: "/#contact", label: "Contact" },
 ] as const;
 

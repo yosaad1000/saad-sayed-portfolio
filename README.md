@@ -6,7 +6,7 @@ All public copy lives in [`src/data/site.ts`](src/data/site.ts). Edit that file 
 
 ## Photo
 
-The hero and footer circles use `public/saad.jpg`. The about section uses the larger portrait at `public/saad-portrait.jpg`. If either image fails to load, the circle falls back to the `SS` monogram.
+The hero and footer circles, and the about portrait, use the wide square at `public/saad.jpg`. If the image fails to load, the frame falls back to the `SS` monogram.
 
 ## Develop
 
@@ -49,7 +49,7 @@ A 404 page is emitted as `out/404.html`.
 
 ## Motion
 
-The page uses a warm off-white field, near-black type, and a small amber accent. Sections rise in as they enter the viewport, counters count up, and project cards lift on hover. `prefers-reduced-motion: reduce` turns those transitions off.
+The page uses a warm off-white field, near-black type, and a small amber accent. Sections rise in as they enter the viewport, counters count up, the tech strip scrolls, and project cards reveal the stack on hover or focus. `prefers-reduced-motion: reduce` turns those transitions off. `Ctrl` or `⌘` plus `K` opens the command menu.
 
 ## Libraries
 

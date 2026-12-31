@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { navigation, person } from "@/data/site";
+import { Monogram } from "@/components/Monogram";
 import { Portrait } from "@/components/Portrait";
 
 export function SiteFooter() {
@@ -8,15 +9,7 @@ export function SiteFooter() {
       <div className="footer-card wrap">
         <div className="footer-brand">
           <Link className="brand invert" href="/#home">
-            <svg className="mark" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 2.4v19.2M3.6 7.2l16.8 9.6M20.4 7.2 3.6 16.8"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              />
-            </svg>
+            <Monogram />
             saad sayed
           </Link>
           <p>{person.description}</p>

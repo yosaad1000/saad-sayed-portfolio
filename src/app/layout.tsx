@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Doto, Geist_Mono, Instrument_Serif, Inter_Tight } from "next/font/google";
 import { jsonLd, person } from "@/data/site";
 import { SiteHeader } from "@/components/SiteHeader";
+import { CommandMenu } from "@/components/CommandMenu";
 import { Motion } from "@/components/Motion";
 import "./globals.css";
 
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <SiteHeader />
+        <CommandMenu />
         {children}
       </body>
     </html>

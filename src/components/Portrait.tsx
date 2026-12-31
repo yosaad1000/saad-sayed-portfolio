@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Image from "next/image";
 import { photo } from "@/data/site";
+import { FaceScan } from "@/components/FaceScan";
+import { Monogram } from "@/components/Monogram";
 
 export function Portrait({
   className = "",
@@ -16,16 +18,16 @@ export function Portrait({
   const src = about ? photo.portraitSrc : photo.src;
   const position = about ? photo.portraitPosition : photo.position;
   const sizes = about
-    ? "(max-width: 900px) 72vw, 280px"
+    ? "(max-width: 900px) 80vw, 320px"
     : size === "hero"
-      ? "120px"
+      ? "168px"
       : "132px";
 
   return (
     <span className={`portrait portrait-${size} ${className}`.trim()}>
       {failed ? (
         <span className="portrait-fallback" aria-hidden="true">
-          {photo.monogram}
+          <Monogram />
         </span>
       ) : (
         <Image
@@ -38,6 +40,7 @@ export function Portrait({
           onError={() => setFailed(true)}
         />
       )}
+      {size === "hero" && !failed ? <FaceScan /> : null}
     </span>
   );
 }
