@@ -423,10 +423,14 @@ export const skillGroups = [
   },
 ] as const;
 
-/** Drop a headshot at public/saad.jpg to replace the monogram circle. */
+/** Headshot circles use public/saad.jpg. The about portrait uses public/saad-portrait.jpg. */
 export const photo = {
   src: "/saad.jpg",
   alt: "Saad Sayed",
+  position: "50% 42%",
+  portraitSrc: "/saad-portrait.jpg",
+  portraitAlt: "Saad Sayed standing in a mountain meadow",
+  portraitPosition: "50% 28%",
   monogram: "SS",
 } as const;
 

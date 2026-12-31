@@ -179,6 +179,7 @@ button { font: inherit; }
 }
 
 .portrait {
+  position: relative;
   display: inline-grid;
   place-items: center;
   overflow: hidden;
@@ -193,12 +194,18 @@ button { font: inherit; }
 .portrait img { width: 100%; height: 100%; object-fit: cover; }
 .portrait-hero { width: 0.92em; height: 0.92em; }
 .portrait-footer { width: 132px; height: 132px; }
+.portrait-about {
+  width: min(100%, 280px);
+  aspect-ratio: 3 / 4;
+  border-radius: 28px;
+}
 .portrait-fallback {
   font-family: var(--serif);
   font-style: italic;
   font-size: 0.38em;
   letter-spacing: 0;
 }
+.portrait-about .portrait-fallback { font-size: 3.2rem; }
 
 .hero-foot {
   display: grid;
@@ -304,7 +311,7 @@ button { font: inherit; }
 .about { background: var(--bg-2); padding: 88px 0; }
 .about-grid {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr) 160px;
+  grid-template-columns: 200px minmax(0, 1fr) 280px;
   gap: 28px;
   align-items: start;
 }
@@ -324,7 +331,7 @@ button { font: inherit; }
 .about-copy p { color: var(--muted); }
 .about-copy .lede { color: var(--ink); }
 .about-copy .text-link { max-width: 220px; margin-top: 28px; color: var(--ink); }
-.about-portrait { justify-self: end; }
+.about-portrait { justify-self: end; width: 100%; }
 
 .projects, .services, .practice, .record, .contact { padding: 88px 0; }
 .section-head {
@@ -745,7 +752,8 @@ button { font: inherit; }
   }
   .stats { grid-template-columns: 1fr 1fr; }
   .tech-strip { grid-template-columns: 1fr 1fr; }
-  .about-portrait { display: none; }
+  .about-portrait { justify-self: start; }
+  .portrait-about { width: min(100%, 240px); }
   .service-title { flex-wrap: wrap; }
   .service-orb { width: 52px; height: 52px; }
   .service-meta ul { justify-content: flex-start; }

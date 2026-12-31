@@ -125,7 +125,7 @@ export function HomePage() {
               </a>
             </div>
             <div className="about-portrait" data-reveal>
-              <Portrait size="footer" />
+              <Portrait size="about" />
             </div>
           </div>
         </section>

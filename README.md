@@ -6,7 +6,7 @@ All public copy lives in [`src/data/site.ts`](src/data/site.ts). Edit that file 
 
 ## Photo
 
-There is no headshot in the repository. The hero and footer show a monogram circle until a photo is added at `public/saad.jpg`.
+The hero and footer circles use `public/saad.jpg`. The about section uses the larger portrait at `public/saad-portrait.jpg`. If either image fails to load, the circle falls back to the `SS` monogram.
 
 ## Develop
 
